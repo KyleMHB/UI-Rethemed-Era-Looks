@@ -125,6 +125,19 @@ public class LooksBatch : Batch
                 pane.OpenTabType = null;
             }
 
+            // The colonist's info card, which UI Rethemed - Info Card replaces with its own window drawn through Core. Its window
+            // type isn't the game's, so close whatever the open added.
+            if (colonist != null)
+            {
+                var before = Find.WindowStack.Windows.ToList();
+                Find.WindowStack.Add(new Dialog_InfoCard(colonist));
+                yield return Wait.Frames(30);
+                paths.Add(Capture(dir, name + "-infocard"));
+                yield return Wait.Frames(10);
+                foreach (var w in Find.WindowStack.Windows.Except(before).ToList())
+                    Find.WindowStack.TryRemove(w, doCloseSound: false);
+            }
+
             if (core != null) Find.WindowStack.Add(new Dialog_ModSettings(core));
             yield return Wait.Frames(30);
             paths.Add(Capture(dir, name + "-settings"));
