@@ -88,7 +88,7 @@ python tools/eralooks_test.py run perf eralooks-perf --mods perf
 | Case | Scale | Budget |
 | --- | --- | --- |
 | `perf.frame-update` | `CoreBridge.Update` at 60 frames (one second) | under 1 ms |
-| `perf.pattern-draw` | The theme-copy pattern prefix at 50 draws a frame (a busy Quests window), at the title banner's size | under 0.5 ms added |
+| `perf.pattern-draw` | The theme-copy pattern prefix at 50 draws a frame (a busy Animals window), at the title banner's size | under 0.5 ms added |
 
 Release check: `python tools/eralooks_test.py release-check`.
 
@@ -103,6 +103,14 @@ python tools/eralooks_test.py run eralooks-sandbox --keep-open
 ## Result recording
 
 The harness writes `summary.txt` and `report.json` per run. Read the latest with `python tools/eralooks_test.py latest`. Record a result here only for a release or a notable finding.
+
+## 2026-11-22 - Full tier after the UI Rethemed - Quests update
+
+- Version/environment: 0.3.4 with Quests removed from `ThemeCopies` and `perf.pattern-draw` timing Animals' `Theme.Pattern`; UI Rethemed - Quests updated on 2026-11-22 and has no `UIRethemed.Quests.Theme`; UI Rethemed Core 1.17.0; RimWorld 1.7 with Ideology and Biotech; default mod set, then the `perf` mod set.
+- Actions: `run perf eralooks-perf --mods perf`, then `run run-all`, then `run eralooks-screens eralooks-notifications --timeout 2400`. Combining `run-all` with other batches in one command is refused, so run it on its own.
+- Expected: every behaviour check and perf case passes, with no Era Looks errors; Quests shows the era look through Core.
+- Observed: `perf` (`20261122-132816`) and `eralooks-perf` (`20261122-132832`) passed; the run before it failed because the DevTests DLL hadn't been rebuilt. run-all `20261122-133036` passed all 11 behaviour checks, with no error naming Era Looks; Animals is the only theme copy loaded. In `eralooks-screens` (`20261122-133059`), `medieval-quests.png` shows the lapis and gold palette and the cut-stone title banner, against the slate and green honeycomb in `default-quests.png`. `eralooks-notifications` (`20261122-133246`) passed.
+- Status: Passed.
 
 ## 2026-11-20 - Full tier after UI Rethemed - Architect 1.13.0
 

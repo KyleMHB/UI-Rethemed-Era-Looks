@@ -17,7 +17,7 @@ internal static class ThemeCopies
     // Each module's namespace under UIRethemed, and its name as players see it.
     private static readonly (string module, string name)[] Modules =
     {
-        ("Animals", "Animals"), ("Quests", "Quests"),
+        ("Animals", "Animals"),
     };
 
     private static readonly List<(string name, Type theme)> loaded = new();
