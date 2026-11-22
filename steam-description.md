@@ -112,18 +112,6 @@ UI Rethemed and its Core palette and pattern system are by Lazy Friday Studio. T
 
 GNU General Public License v3. Commercial use is allowed. Distributed modified versions must remain under GPLv3, with corresponding source available as the license requires.
 
-[h2]AI?[/h2]
-
-Do I use AI to build my mods? [b]Yes.[/b]
-Am I obsessive about how I use it and the quality of the results? [b]Also yes.[/b]
-
-I understand the scepticism.
-I've seen the flood of AI-generated mods that look like someone typed a prompt, uploaded whatever came out, and called it done.
-
-That bothers me too.
-
-My workflow involves a lot of iteration, review, and testing. The same care I'd put into building everything by hand. I've spent hundreds of hours building mods. Using AI doesn't lower the standard I expect from my work.
-
 [h1]Links[/h1]
 
 Source code: [url=https://github.com/KyleMHB/UI-Rethemed-Era-Looks]GitHub[/url]
