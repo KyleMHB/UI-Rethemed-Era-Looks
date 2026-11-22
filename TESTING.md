@@ -111,6 +111,7 @@ The harness writes `summary.txt` and `report.json` per run. Read the latest with
 - Expected: every behaviour check and perf case passes, with no Era Looks errors; Quests shows the era look through Core.
 - Observed: `perf` (`20261122-132816`) and `eralooks-perf` (`20261122-132832`) passed; the run before it failed because the DevTests DLL hadn't been rebuilt. run-all `20261122-133036` passed all 11 behaviour checks, with no error naming Era Looks; Animals is the only theme copy loaded. In `eralooks-screens` (`20261122-133059`), `medieval-quests.png` shows the lapis and gold palette and the cut-stone title banner, against the slate and green honeycomb in `default-quests.png`. `eralooks-notifications` (`20261122-133246`) passed.
 - Status: Passed.
+- Follow-up: released as 0.3.5. The version bump rebuilt the DLL, so `perf` (`20261122-133453`) and `eralooks-perf` (`20261122-133509`) were rerun on the release build and passed. `release-check` passed except the known `About/Preview.png` size flag (1,071,933 bytes); the preview isn't re-sent on updates.
 
 ## 2026-11-20 - Full tier after UI Rethemed - Architect 1.13.0
 

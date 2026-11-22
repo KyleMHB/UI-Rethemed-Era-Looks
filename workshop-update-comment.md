@@ -1,1 +1,1 @@
-Update 0.3.4: UI Rethemed - Architect 1.13.0 now draws its theme through Core, so the Architect window gets the era look from Core directly.
+Update 0.3.5: StrayaJake has updated UI Rethemed - Quests to pull its theme from Core, so I've updated the mod to remove the Harmony patches for Quests, as they are no longer required.
