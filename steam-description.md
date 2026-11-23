@@ -21,7 +21,7 @@ This add-on for Lazy Friday Studio's [b]UI Rethemed[/b] gives each of RimWorld's
 [*]Seven era looks, one per tech level, each a palette and a pattern for UI Rethemed - Core.
 [*]The look follows your colony's tech level and changes the moment research or a mod such as VFE Tribals raises it.
 [*]Your own pick in UI Rethemed - Core is never overwritten. It shows at the main menu and whenever Follow the era is off.
-[*]Optionally, the UI Rethemed - Factions window shows each faction in the pattern for its own tech level.
+[*]The UI Rethemed - Factions window shows each faction in the pattern for its own tech level. You can turn this off.
 [*]Colours that show a state, such as need bars and health, keep the standard green, so a full bar and a half-empty one still look different.
 [*]Items you can't use still show Core's line hatching while an era pattern is on.
 [*]Choose the palette and pattern for each era yourself, from every one UI Rethemed - Core has, or keep your own pick for an era. The settings show a preview and the palette colours for each tech level.
@@ -52,10 +52,10 @@ Angled plates with lit circuit traces, on olive grey and lime.
 [h2]Drawn to stay readable[/h2]
 Each texture is flat, based on the game's own floors and buildings, and drawn in the palette's colours behind text and icons. They drift slowly along title bars when UI Rethemed's animations are on. The older rock art, tapestry and engraving figure patterns are still in the pattern lists if you prefer them.
 
-[h2]Each faction in its own era (optional)[/h2]
-Turn on [b]Show each faction's era[/b] in this mod's settings, and the UI Rethemed - Factions window shows every faction in the pattern for its own tech level. A tribe's row shows split wood and a pirate gang's shows hull panels, whatever era your colony is in. Select a faction and its header card, graph pages and leader card use its pattern too. Your colony's own look doesn't change.
+[h2]Each faction in its own era[/h2]
+The UI Rethemed - Factions window shows every faction in the pattern for its own tech level. A tribe's row shows split wood and a pirate gang's shows hull panels, whatever era your colony is in. Select a faction and its header card, graph pages and leader card use its pattern too. Your colony's own look doesn't change.
 
-It's off by default, because a faction in another era's pattern is easy to mistake for your own colony changing era. It needs UI Rethemed - Factions.
+To keep every faction in your colony's look, turn off [b]Show each faction's era[/b] in this mod's settings. It needs UI Rethemed - Factions.
 
 [h1]How to Use[/h1]
 
@@ -71,7 +71,7 @@ It's off by default, because a faction in another era's pattern is easy to mista
 
 [list]
 [*][b]Follow the era[/b] (on by default): while a game is loaded, shows the look for your colony's tech level in place of your own pick.
-[*][b]Show each faction's era[/b] (off by default): shows each faction in the pattern for its own tech level in the UI Rethemed - Factions window, as described above.
+[*][b]Show each faction's era[/b] (on by default): shows each faction in the pattern for its own tech level in the UI Rethemed - Factions window, as described above.
 [*][b]Look for each era[/b]: a palette and a pattern for each tech level, animal through archotech. Each opens a list of every palette or pattern UI Rethemed - Core has, plus [b]Your own pick[/b] to keep yours for that era. [b]Reset to defaults[/b] puts the era looks back.
 [/list]
 

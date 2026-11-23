@@ -17,7 +17,7 @@ This RimWorld add-on for Lazy Friday Studio's **UI Rethemed** gives each of the 
 - Seven era looks, one per tech level, each a palette and a pattern for UI Rethemed - Core.
 - The look follows your colony's tech level and changes the moment research or a mod such as VFE Tribals raises it.
 - Your own pick in UI Rethemed - Core is never overwritten. It shows at the main menu and whenever Follow the era is off.
-- Optionally, in the UI Rethemed - Factions window, each faction shows the pattern for its own tech level.
+- In the UI Rethemed - Factions window, each faction shows the pattern for its own tech level. You can turn this off.
 - Items you can't use still show Core's line hatching while an era pattern is on.
 - Colours that show a state, such as need bars and health, keep the standard green, so a full bar and a half-empty one still look different.
 - Choose the palette and pattern for each era yourself, from every one UI Rethemed - Core has, or keep your own pick for an era. The settings show a preview and the palette colours for each tech level.
@@ -58,7 +58,7 @@ Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedet
 In **Options > Mod options > UI Rethemed - Era Looks**:
 
 - **Follow the era** (on by default): while a game is loaded, shows the look for your colony's tech level in place of your own pick.
-- **Show each faction's era** (off by default): in the UI Rethemed - Factions window, each faction's list row, header card and icon boxes show the pattern for that faction's tech level. A selected faction's graph pages and leader card show its pattern too.
+- **Show each faction's era** (on by default): in the UI Rethemed - Factions window, each faction's list row, header card and icon boxes show the pattern for that faction's tech level. A selected faction's graph pages and leader card show its pattern too.
 - **Look for each era**: a palette and a pattern for each tech level, animal through archotech. Each opens a list of every palette or pattern UI Rethemed - Core has, plus **Your own pick** to keep yours for that era. **Reset to defaults** puts the era looks back.
 
 While UI Rethemed - Core's settings page is open, your own pick shows, so changes you make there appear as you make them. Core's settings say Era Looks is overriding the look.

@@ -43,9 +43,8 @@ public class EraLooksSettings : ModSettings
     // Stands for the player's own palette or pattern from UI Rethemed - Core.
     public const string OwnPick = "OwnPick";
 
-    // Faction era patterns may confuse players, as a faction's look then differs from the colony's. On while it's being
-    // tested; off for the public release.
-    public const bool FactionErasDefault = false;
+    // On from 0.3.6. Players who never changed it had nothing saved, as the off default wasn't written, so they get it on too.
+    public const bool FactionErasDefault = true;
 
     public bool followEra = true;
     // Show each faction's own era pattern in UI Rethemed - Factions.

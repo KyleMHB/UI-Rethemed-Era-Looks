@@ -6,6 +6,7 @@
 
 ### Changed
 
+- **Show each faction's era** is now on by default, so the UI Rethemed - Factions window shows each faction in the pattern for its own tech level. If you never changed the setting, it turns on with this update. Turn it off in this mod's settings to keep every faction in your colony's look.
 - UI Rethemed - Animals now gets the era look straight from UI Rethemed - Core, since its latest update draws through Core. This mod no longer copies the era's colours and pattern into it.
 
 ### Fixed
