@@ -34,8 +34,8 @@ internal static class StatusColours
         redirects = Greens.ToDictionary(name => name, name => AccessTools.PropertyGetter(typeof(StatusColours), name));
         var transpiler = new HarmonyMethod(typeof(StatusColours), nameof(Redirect)) { priority = Priority.High };
         foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name.StartsWith("UIRethemed")))
-            foreach (var method in ThemeCopies.MethodsOf(assembly))
-                if (StatusReads(ThemeCopies.Body(method)).Count > 0) harmony.Patch(method, transpiler: transpiler);
+            foreach (var method in ModMethods.Of(assembly))
+                if (StatusReads(ModMethods.Body(method)).Count > 0) harmony.Patch(method, transpiler: transpiler);
     }
 
     // From StatusColoursStartup, once defs have loaded: the greens of this mod's palettes, and Core's standard green.

@@ -49,22 +49,21 @@ Each look gets five shots: the map with all of these; the hover cards for a big 
 | --- | --- |
 | `CoreBridge.cs`, Follow the era, per-era choices, `EraLooksMod.cs` settings | `eralooks-switching`; `eralooks-checks` (`reload-keeps-look`, `patches-applied`) |
 | `StatusColours.cs` | `eralooks-checks` (`status-green`, `patches-applied`) |
-| `ThemeCopies.cs`, plain animal draws | `eralooks-checks` (`theme-copies-sync`, `patches-applied`); `eralooks-screens` for the drawn result |
+| `PlainAnimals.cs`, `Patches/Animals.xml`, `Patches/Wildlife.xml` | `eralooks-checks` (`patches-applied`); `eralooks-screens` for the drawn result (the Animals details header and icon boxes plain) |
 | `FactionEras.cs`, `FactionResolver.cs` | `eralooks-checks` (`faction-pattern`, `patches-applied`); `eralooks-screens` for the faction shots |
 | `PatternScroll.cs` | `eralooks-checks` (`patches-applied`) only; the snapped scroll is judged by eye in game |
 | `SettingsPage.cs` | `eralooks-screens` (settings page shot) only |
 | `Defs/`, `Textures/` | `eralooks-checks` (`defs-load`); `eralooks-screens-<era>` |
 | UI Rethemed - Notifications (drawn through Core, no Era Looks code) | `eralooks-notifications-<era>`; the Calendar tab also in `eralooks-screens` |
-| Frame and pattern-draw cost | `eralooks-perf`, in the Full tier |
+| Frame cost | `eralooks-perf`, in the Full tier |
 
 ## Behaviour checks
 
 | Case | Batch | Expected |
 | --- | --- | --- |
 | `eralooks.defs-load` | checks | Every era palette and pattern loads, with its texture. |
-| `eralooks.patches-applied` | checks | Every patch the loaded mods allow is in place (the frame update, pattern scroll, status colours, each theme copy's pattern and colours, plain animal draws, Factions rows and pages). No `[EraLooks]` warning logged at startup. This is the case that catches an LFS update quietly turning a patch off. |
+| `eralooks.patches-applied` | checks | Every patch the loaded mods allow is in place (the frame update, pattern scroll, status colours, the six plain animal draws when Animals is loaded, Factions rows and pages). No `[EraLooks]` warning logged at startup. This is the case that catches an LFS update quietly turning a patch off. |
 | `eralooks.status-green` | checks | Under an era palette with its own green, status reads show Core's standard green while the accent keeps the era's. Under the player's own pick they pass through. |
-| `eralooks.theme-copies-sync` | checks | Each module with its own palette object shows Core's colours in the medieval look. |
 | `eralooks.faction-pattern` | checks | With Show each faction's era on, a faction gets its era's pattern; off, or with the own pick for that era, Factions decides. |
 | `eralooks.reload-keeps-look` | checks | After a save and reload the colony's era look shows, and no Era Looks error was logged while loading. |
 | `eralooks.follows-era` | switching | Each tech level shows its era pattern and green. |
@@ -88,7 +87,6 @@ python tools/eralooks_test.py run perf eralooks-perf --mods perf
 | Case | Scale | Budget |
 | --- | --- | --- |
 | `perf.frame-update` | `CoreBridge.Update` at 60 frames (one second) | under 1 ms |
-| `perf.pattern-draw` | The theme-copy pattern prefix at 50 draws a frame (a busy Animals window), at the title banner's size | under 0.5 ms added |
 
 Release check: `python tools/eralooks_test.py release-check`.
 

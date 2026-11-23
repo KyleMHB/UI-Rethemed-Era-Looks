@@ -9,9 +9,8 @@ This RimWorld add-on for Lazy Friday Studio's **UI Rethemed** gives each of the 
 > [!IMPORTANT]
 > The era looks show across the UI Rethemed suite.
 >
-> - Main Bar, Architect, Colonist Card, Factions, History, Info Card, Inspector Tabs, Notifications, Quests, Relationships, Wildlife and Work get the full look. Ideology gets the palette.
-> - Animals still carries its own copy of the theme. This mod copies the era's colours and pattern into it until Lazy Friday Studio moves it onto Core.
-> - If Animals changes how it draws its theme in an update, it keeps its own look until this mod catches up, and the game log names it.
+> - Main Bar, Animals, Architect, Colonist Card, Factions, History, Info Card, Inspector Tabs, Notifications, Quests, Relationships, Wildlife and Work get the full look. Ideology gets the palette.
+> - Animals don't belong to an era, so the animal icons in Animals and the details headers in Animals and Wildlife stay plain. You can still pick a pattern for the details header on each mod's tab in Core's settings.
 
 ## Features
 

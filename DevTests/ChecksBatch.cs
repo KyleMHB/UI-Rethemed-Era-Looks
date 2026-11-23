@@ -13,7 +13,7 @@ namespace EraLooks.DevTests;
 // The quick checks, for every code change: no screenshots, one short batch. Most of what Era Looks does is Harmony patches
 // on other mods' internals, found by name or by scanning their IL, so an LFS update can quietly turn one off; the mod then
 // logs a warning and carries on. These cases fail on that, and on the behaviour each patch exists for.
-// Expected behaviour: GLOSSARY.md, CHANGELOG.md (status colours, theme copies, plain animal icons) and docs/adr/0003, 0005.
+// Expected behaviour: GLOSSARY.md, CHANGELOG.md (status colours, plain animal icons) and docs/adr/0003, 0005.
 public class ChecksBatch : Batch
 {
     private const string Owner = "kylemhb.uirethemederalooks";
@@ -25,7 +25,6 @@ public class ChecksBatch : Batch
         new PlannedCase("eralooks.defs-load", Levels.Mechanical),
         new PlannedCase("eralooks.patches-applied", Levels.Mechanical),
         new PlannedCase("eralooks.status-green", Levels.Mechanical),
-        new PlannedCase("eralooks.theme-copies-sync", Levels.Mechanical),
         new PlannedCase("eralooks.faction-pattern", Levels.Mechanical),
         new PlannedCase("eralooks.reload-keeps-look", Levels.Mechanical),
     };
@@ -42,7 +41,6 @@ public class ChecksBatch : Batch
         DefsLoad(ctx);
         PatchesApplied(ctx);
         foreach (var w in StatusGreen(ctx)) yield return w;
-        foreach (var w in ThemeCopiesSync(ctx)) yield return w;
         FactionPattern(ctx);
 
         // The load path: a save and reload with Follow the era on. A NullReferenceException in CoreBridge while a game loaded
@@ -95,11 +93,8 @@ public class ChecksBatch : Batch
             ("PatternScroll.Tiled", 1, "Core's Theme.Tiled"),
             ("StatusColours.Redirect", 1, "status reads of green in the UI Rethemed modules"),
         };
-        var modules = (ValueTuple<string, string>[])AccessTools.Field(AccessTools.TypeByName("EraLooks.ThemeCopies"), "Modules").GetValue(null);
-        var loaded = modules.Where(m => AccessTools.TypeByName($"UIRethemed.{m.Item1}.Theme") != null).Select(m => m.Item1).ToList();
-        ctx.Setup("Theme-copy modules loaded: " + string.Join(", ", loaded));
-        wanted.Add(("ThemeCopies.Pattern", loaded.Count, "each loaded theme copy's Theme.Pattern"));
-        if (loaded.Contains("Animals")) wanted.Add(("ThemeCopies.PlainStart", 1, "the animal icon and header draws"));
+        // Animals' row, name, group name, card, details header and rename band.
+        if (AccessTools.TypeByName("UIRethemed.Animals.AnimalTable") != null) wanted.Add(("PlainAnimals.Prefix", 6,"the animal icon and header draws"));
         if (AccessTools.TypeByName("UIRethemed.Factions.FactionsApi") != null)
         {
             wanted.Add(("FactionEras.RowPrefix", 1, "Factions' FactionRail.Row"));
@@ -150,33 +145,6 @@ public class ChecksBatch : Batch
         if (ownShown != ownAccent) wrong.Add($"own pick status green {ownShown}, expected it to pass through as {ownAccent}");
         EraLooksMod.Settings.followEra = true;
         c.Check(wrong.Count == 0, string.Join("; ", wrong));
-    }
-
-    // Each loaded module that keeps its own palette object shows Core's colours after a frame in an era look.
-    private static IEnumerable<Wait> ThemeCopiesSync(BatchContext ctx)
-    {
-        var c = ctx.Begin("eralooks.theme-copies-sync");
-        Faction.OfPlayer.def.techLevel = TechLevel.Medieval;
-        yield return Wait.Frames(5);
-        var modules = (ValueTuple<string, string>[])AccessTools.Field(AccessTools.TypeByName("EraLooks.ThemeCopies"), "Modules").GetValue(null);
-        var wrong = new List<string>();
-        int compared = 0;
-        foreach (var (module, _) in modules)
-        {
-            var palette = AccessTools.Field(AccessTools.TypeByName($"UIRethemed.{module}.Theme"), "Colors")?.GetValue(null);
-            if (palette == null) continue; // not loaded, or keeps its colours as fields (redirected, not copied)
-            foreach (var field in AccessTools.GetDeclaredFields(palette.GetType()).Where(f => f.FieldType == typeof(Color)))
-            {
-                var core = AccessTools.PropertyGetter(typeof(Theme), field.Name);
-                if (core == null || !core.IsStatic || core.ReturnType != typeof(Color)) continue;
-                compared++;
-                string copy = Hex((Color)field.GetValue(palette)), want = Hex((Color)core.Invoke(null, null));
-                if (copy != want) wrong.Add($"{module}.{field.Name} {copy}, Core {want}");
-            }
-        }
-        ctx.Setup($"Compared {compared} copied colours in the medieval look");
-        if (compared == 0) c.SetupFailed("no loaded module keeps a palette object to compare");
-        else c.Check(wrong.Count == 0, string.Join("; ", wrong));
     }
 
     // With Show each faction's era on, a faction's pattern is its tech level's; off, or with the player's own pick for that

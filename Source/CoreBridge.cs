@@ -30,7 +30,7 @@ internal static class CoreBridge
         harmony.Patch(AccessTools.Method(typeof(Root_Play), nameof(Root_Play.Update)), postfix: new HarmonyMethod(typeof(CoreBridge), nameof(Update)));
         harmony.Patch(AccessTools.Method(typeof(Root_Entry), nameof(Root_Entry.Update)), postfix: new HarmonyMethod(typeof(CoreBridge), nameof(Update)));
         FactionEras.Patch(harmony);
-        ThemeCopies.Patch(harmony);
+        PlainAnimals.Patch(harmony);
         StatusColours.Patch(harmony);
         PatternScroll.Patch(harmony);
         Ready = true;
@@ -70,7 +70,6 @@ internal static class CoreBridge
             Apply(wanted.palette == null ? null : DefDatabase<ThemePaletteDef>.GetNamedSilentFail(wanted.palette),
                 wanted.pattern == null ? null : DefDatabase<PatternDef>.GetNamedSilentFail(wanted.pattern));
         }
-        ThemeCopies.Sync();
         StatusColours.Refresh();
     }
 

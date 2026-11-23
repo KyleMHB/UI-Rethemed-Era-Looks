@@ -2,6 +2,16 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## 2026-11-23
+
+### Changed
+
+- UI Rethemed - Animals now gets the era look straight from UI Rethemed - Core, since its latest update draws through Core. This mod no longer copies the era's colours and pattern into it.
+
+### Fixed
+
+- Animal icons and the details header in UI Rethemed - Animals showed the era pattern after Animals' latest update. They're plain again. You can still pick a pattern for the details header on Animals' tab in Core's settings.
+
 ## 2026-11-22
 
 ### Changed

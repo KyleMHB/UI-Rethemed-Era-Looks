@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Animals have no era, so an era pattern behind the band of an animal's details header (and the rename window's) in
+  UI Rethemed - Animals reads as if they did. That band wears Core's plain pattern by default instead of the theme's; a
+  player can still pick one on Animals' tab in Core's settings. Skipped when Animals isn't loaded or already gives the
+  header a default. Source/PlainAnimals.cs keeps the icon boxes plain.
+-->
+<Patch>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/UIRethemed.Core.ModThemeDef[defName="UIRethemedAnimals_Theme"]/patterns/li[key="detailsHeader"][not(pattern)]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/UIRethemed.Core.ModThemeDef[defName="UIRethemedAnimals_Theme"]/patterns/li[key="detailsHeader"]</xpath>
+      <value>
+        <pattern>UIRethemedCore_Plain</pattern>
+      </value>
+    </match>
+  </Operation>
+</Patch>
