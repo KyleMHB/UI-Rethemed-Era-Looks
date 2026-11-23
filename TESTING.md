@@ -102,6 +102,15 @@ python tools/eralooks_test.py run eralooks-sandbox --keep-open
 
 The harness writes `summary.txt` and `report.json` per run. Read the latest with `python tools/eralooks_test.py latest`. Record a result here only for a release or a notable finding.
 
+## 2026-11-23 - Full tier after the Factions, Ideology and Animals updates
+
+- Version/environment: 0.3.5, then the plain-animals fix; UI Rethemed Core, Factions and Ideology updated on 2026-11-23 and Animals on 2026-11-22, which left Animals without `UIRethemed.Animals.Theme`; RimWorld 1.7.5014 with Ideology and Biotech; default mod set, then the `perf` mod set.
+- Actions: on 0.3.5, `run run-all`, then `run eralooks-screens eralooks-notifications --timeout 2400`, then `run perf eralooks-perf --mods perf`. After the fix, `run run-all` and `run eralooks-screens-medieval`.
+- Expected: Factions' patched methods (`FactionRail.Row`, `FactionCentre.Settlements` and `Overview`, `DetailsPanel.Leader`, `FactionsApi`) still found; every behaviour check passes with no Era Looks errors; the Animals details header and icon boxes stay plain.
+- Observed: on 0.3.5, run-all `20261123-120820` passed 10 checks, with `theme-copies-sync` skipped as no module keeps a palette object, and the faction shots in `eralooks-screens` (`20261123-120922`) showed each faction's pattern. But `medieval-animals.png` showed the cut-stone pattern on the details header band and portrait, because the plain-animals patch hung off the missing Animals `Theme`; `patches-applied` passed because it built its expectation from the same type. `eralooks-notifications` (`20261123-121109`) and `perf` (`20261123-121204`) passed; `perf.pattern-draw` (`20261123-121219`) errored for the same missing type, and `perf.frame-update` passed. After the fix (`PlainAnimals` with Core's plain pattern scope on 6 Animals draws, `Patches/Animals.xml` for the header band; `ThemeCopies`, `theme-copies-sync` and `perf.pattern-draw` removed), run-all `20261123-122242` passed all 10 checks, and in `eralooks-screens-medieval` (`20261123-122316`) the header band and portrait are plain while the title bar keeps the cut stone.
+- Status: Passed.
+- Follow-up: the log warns that a `DetailsPanel` needs `StaticConstructorOnStartup` for its `WorthTex` field; most likely Animals', which has a Worth card, for the LFS author. Released as 0.3.6 with Show each faction's era on by default. On the release build, run-all `20261123-122648` passed all 10 checks with no Era Looks errors; `eralooks-screens` (`20261123-122713`), `eralooks-notifications` (`20261123-122900`), `perf` (`20261123-122931`) and `eralooks-perf` (`20261123-122946`) passed. `release-check` passed except the known `About/Preview.png` size flag (1,071,933 bytes); the preview isn't re-sent on updates.
+
 ## 2026-11-22 - Full tier after the UI Rethemed - Quests update
 
 - Version/environment: 0.3.4 with Quests removed from `ThemeCopies` and `perf.pattern-draw` timing Animals' `Theme.Pattern`; UI Rethemed - Quests updated on 2026-11-22 and has no `UIRethemed.Quests.Theme`; UI Rethemed Core 1.17.0; RimWorld 1.7 with Ideology and Biotech; default mod set, then the `perf` mod set.

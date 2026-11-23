@@ -1,1 +1,1 @@
-Update 0.3.5: StrayaJake has updated UI Rethemed - Quests to pull its theme from Core, so I've updated the mod to remove the Harmony patches for Quests, as they are no longer required.
+Update 0.3.6: StrayaJake has updated UI Rethemed - Animals to pull its theme from Core, so I've updated the mod to remove the Harmony patches that copied the era look into Animals, as they are no longer required. Animal icons and headers stay plain. Show each faction's era is now on by default; you can turn it off in this mod's settings.
