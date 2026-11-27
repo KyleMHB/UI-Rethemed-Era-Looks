@@ -41,10 +41,18 @@ internal static class CoreBridge
     // Follow the era off. Core sets the override aside itself while its own settings page is open.
     internal static (string palette, string pattern) Wanted()
     {
-        if (EraLooksMod.Settings == null || !EraLooksMod.Settings.followEra || Current.ProgramState != ProgramState.Playing) return default;
+        if (EraLooksMod.Settings == null || !EraLooksMod.Settings.followEra) return default;
+        return ColonyEra() is { } era ? LookFor(era) : default;
+    }
+
+    // The colony's era, or null at the main menu and while a game loads. Whatever Follow the era says: the research window's
+    // current-era glow uses it too.
+    internal static TechLevel? ColonyEra()
+    {
+        if (Current.ProgramState != ProgramState.Playing) return null;
         // Not Find.FactionManager: it throws while a new game or a save is loading, before the world exists.
         var player = Current.Game?.World?.factionManager?.OfPlayer;
-        return player?.def == null ? default : LookFor(player.def.techLevel);
+        return player?.def?.techLevel;
     }
 
     // The player's choice for the era's group, or the era look made for it. The own pick (EraLooksSettings.OwnPick) is a null, so

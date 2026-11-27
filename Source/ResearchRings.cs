@@ -76,7 +76,7 @@ internal static class ResearchRings
         outerOf = AccessTools.FieldRefAccess<object, float[]>(outer);
         bandPatterns = () => current.GetValue(null) is { } s && (bool)band.GetValue(s);
 
-        harmony.Patch(bands, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(BandsPrefix)), finalizer: new HarmonyMethod(typeof(ResearchRings), nameof(BandsFinalizer)));
+        harmony.Patch(bands, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(BandsPrefix)), postfix: new HarmonyMethod(typeof(ResearchRings), nameof(BandsPostfix)), finalizer: new HarmonyMethod(typeof(ResearchRings), nameof(BandsFinalizer)));
         harmony.Patch(color, postfix: new HarmonyMethod(typeof(ResearchRings), nameof(ColorPostfix)));
         harmony.Patch(patterns, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(PatternsPrefix)), finalizer: new HarmonyMethod(typeof(ResearchRings), nameof(PatternsFinalizer)));
         harmony.Patch(bandPattern, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(BandPatternPrefix)));
@@ -98,6 +98,28 @@ internal static class ResearchRings
     {
         inBands = false;
         return __exception;
+    }
+
+    // The current era's ring glows in its accent over what Research drew.
+    private static void BandsPostfix(Rect view, object rings, IList sections, Vector2 origin, float scale)
+    {
+        var inners = innerOf(rings);
+        var outers = outerOf(rings);
+        Rounded.BeginBatch();
+        try
+        {
+            for (int i = 0; i < sections.Count && i < outers.Length; i++)
+            {
+                var level = levelOf(sections[i]);
+                if (!ResearchGlow.IsCurrent(level) || AccentOf(level) is not { } accent) continue;
+                float inner = inners[i] * scale, outer = outers[i] * scale;
+                if (Band(view, origin, inner, outer)) ResearchGlow.Ring(origin, inner, outer, accent);
+            }
+        }
+        finally
+        {
+            Rounded.EndBatch();
+        }
     }
 
     // Inside Bands a section's colour is its era accent, keeping the alpha Research gives it. TechSection.color is a property

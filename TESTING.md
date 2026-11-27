@@ -54,6 +54,7 @@ Each look gets five shots: the map with all of these; the hover cards for a big 
 | `ResearchEras.cs` | `eralooks-checks` (`research-pattern`, `patches-applied`); the squares themselves are judged by eye in the research window |
 | `ResearchRings.cs` | `eralooks-checks` (`research-ring`, `patches-applied`); the ring texture and its muting are judged by eye in the `<era>-research.png` shot of `eralooks-screens-<era>` |
 | `ResearchCards.cs` | `eralooks-checks` (`research-card-text`, `patches-applied`); `eralooks-screens-<era>` (`<era>-research.png`) for the card texture, fill, border and check, judged by eye |
+| `ResearchGlow.cs` | `eralooks-checks` (`research-glow`, `patches-applied`); the glow's look and pulse are judged by eye in the `<era>-research.png` shot |
 | `PatternScroll.cs` | `eralooks-checks` (`patches-applied`) only; the snapped scroll is judged by eye in game |
 | `SettingsPage.cs` | `eralooks-screens` (settings page shot) only |
 | `Defs/`, `Textures/` | `eralooks-checks` (`defs-load`); `eralooks-screens-<era>` |
@@ -71,6 +72,7 @@ Each look gets five shots: the map with all of these; the hover cards for a big 
 | `eralooks.research-pattern` | checks | With Research loaded and Era looks in the research tree on, each tech level's project squares get that level's pattern, or the player's pick for it; with the own pick for that level, or the setting off, Research decides. |
 | `eralooks.research-card-text` | checks | With Research loaded, an era card's count reads "x / y researched" until every project is done, then "All N researched". |
 | `eralooks.research-ring` | checks | With Research loaded and Era looks in the research tree on, each tech level's ring takes that level's palette green as its accent, or the player's picked palette's; with the own palette for that level, or the setting off, Research decides. |
+| `eralooks.research-glow` | checks | With Research loaded and Era looks in the research tree on, only the colony's era counts as current, and it follows the colony into each era; with the setting off none does. The glow's strength changes over time with Core's animations on and stays still with them off. |
 | `eralooks.reload-keeps-look` | checks | After a save and reload the colony's era look shows, and no Era Looks error was logged while loading. |
 | `eralooks.follows-era` | switching | Each tech level shows its era pattern and green. |
 | `eralooks.own-pick-kept` | switching | The player's saved Core pick is never written. |

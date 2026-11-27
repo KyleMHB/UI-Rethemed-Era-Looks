@@ -89,7 +89,13 @@ internal static class ResearchCards
     {
         var level = levelOf(section);
         var pattern = ResearchEras.PatternOf(level);
-        if (pattern == null) return true;
+        // The glow goes first: the card's own fill covers the part of it behind the card. With a level Research draws itself it still
+        // glows, if the era has an accent.
+        if (pattern == null)
+        {
+            if (Event.current.type == EventType.Repaint && ResearchGlow.IsCurrent(level) && ResearchRings.AccentOf(level) is { } own) ResearchGlow.Card(card, own);
+            return true;
+        }
 
         var accent = AccentOf(level, colorOf(section));
         int finished = finishedOf(section), total = totalOf(section);
@@ -101,6 +107,7 @@ internal static class ResearchCards
 
         if (Event.current.type == EventType.Repaint)
         {
+            if (ResearchGlow.IsCurrent(level)) ResearchGlow.Card(card, accent);
             Rounded.Fill(card, Theme.BG);
             Rounded.Fill(card, Faces.Fade(accent, BaseAlpha));
             if (done) Rounded.Fill(card, Faces.Fade(accent, FilledAlpha));

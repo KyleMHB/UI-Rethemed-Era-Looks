@@ -29,6 +29,7 @@ public class ChecksBatch : Batch
         new PlannedCase("eralooks.research-pattern", Levels.Mechanical),
         new PlannedCase("eralooks.research-ring", Levels.Mechanical),
         new PlannedCase("eralooks.research-card-text", Levels.Mechanical),
+        new PlannedCase("eralooks.research-glow", Levels.Mechanical),
         new PlannedCase("eralooks.reload-keeps-look", Levels.Mechanical),
     };
 
@@ -48,6 +49,7 @@ public class ChecksBatch : Batch
         ResearchPattern(ctx);
         ResearchRing(ctx);
         ResearchCardText(ctx);
+        ResearchGlow(ctx);
 
         // The load path: a save and reload with Follow the era on. A NullReferenceException in CoreBridge while a game loaded
         // went unseen until 2026-11-17 (UpdateErrors now logs it, and the run fails on it).
@@ -113,6 +115,7 @@ public class ChecksBatch : Batch
             wanted.Add(("ResearchEras.TargetPrefix", 1, "Research's details requirement rows"));
             wanted.Add(("ResearchEras.CardPrefix", 2, "Research's tooltip card head and Unlocks"));
             wanted.Add(("ResearchRings.BandsPrefix", 1, "Research's ring view bands (marks when the accent applies)"));
+            wanted.Add(("ResearchRings.BandsPostfix", 1, "Research's ring view bands (the current era's glow)"));
             wanted.Add(("ResearchRings.PatternsPrefix", 1, "Research's ring patterns (the era texture on each ring)"));
             wanted.Add(("ResearchRings.ColorPostfix", 1, "Research's section colour while the rings draw"));
             wanted.Add(("ResearchRings.BandPatternPrefix", 1, "Research's own band pattern, held back where an era texture shows"));
@@ -299,6 +302,50 @@ public class ChecksBatch : Batch
         if (!partial.Contains("72") || !partial.Contains("117")) wrong.Add($"unfinished era shows \"{partial}\"");
         if (!done.Contains("22") || done.Contains("/")) wrong.Add($"finished era shows \"{done}\", expected All 22 researched");
         if (!none.Contains("309")) wrong.Add($"empty era shows \"{none}\"");
+        c.Check(wrong.Count == 0, string.Join("; ", wrong));
+    }
+
+    // Only the colony's era is the current one, and follows it as the era changes; the setting off leaves none. The glow breathes
+    // while Core's animations are on and holds still while they are off.
+    private static void ResearchGlow(BatchContext ctx)
+    {
+        var c = ctx.Begin("eralooks.research-glow");
+        var type = AccessTools.TypeByName("EraLooks.ResearchGlow");
+        var isCurrent = type == null ? null : AccessTools.Method(type, "IsCurrent");
+        var strength = type == null ? null : AccessTools.Method(type, "Strength");
+        if (isCurrent == null || strength == null || AccessTools.TypeByName("UIRethemed.Research.TechSection") == null)
+        {
+            c.SetupFailed(isCurrent == null || strength == null ? "ResearchGlow.IsCurrent or Strength not found" : "UI Rethemed - Research isn't loaded");
+            return;
+        }
+        bool Current(TechLevel level) => (bool)isCurrent.Invoke(null, new object[] { level });
+        float Strength(float time) => (float)strength.Invoke(null, new object[] { time });
+        var levels = Enum.GetValues(typeof(TechLevel)).Cast<TechLevel>().Where(l => EraLooksSettings.GroupOf(l) != null).ToList();
+        var settings = EraLooksMod.Settings;
+        var core = UIRethemedCoreMod.Settings;
+        bool animations = core.animations;
+        var wrong = new List<string>();
+
+        settings.researchEras = true;
+        foreach (var era in levels)
+        {
+            Faction.OfPlayer.def.techLevel = era;
+            var lit = levels.Where(Current).ToList();
+            if (lit.Count != 1 || lit[0] != era) wrong.Add($"colony in {era}: glowing {(lit.Count == 0 ? "none" : string.Join("+", lit))}");
+        }
+        Faction.OfPlayer.def.techLevel = levels[0];
+        settings.researchEras = false;
+        if (levels.Any(Current)) wrong.Add("setting off: an era still glows");
+        settings.researchEras = true;
+
+        core.animations = true;
+        float movingA = Strength(0f), movingB = Strength(1f);
+        core.animations = false;
+        float stillA = Strength(0f), stillB = Strength(1f);
+        core.animations = animations;
+        if (Mathf.Approximately(movingA, movingB)) wrong.Add($"animations on: strength stays {movingA}");
+        if (!Mathf.Approximately(stillA, stillB)) wrong.Add($"animations off: strength moves {stillA} to {stillB}");
+        ctx.Setup($"One era glows per colony era over {levels.Count} levels; animations on {movingA:0.00}/{movingB:0.00}, off {stillA:0.00}/{stillB:0.00}");
         c.Check(wrong.Count == 0, string.Join("; ", wrong));
     }
 
