@@ -1,0 +1,163 @@
+using System;
+using HarmonyLib;
+using RimWorld;
+using UIRethemed.Core;
+using UnityEngine;
+using Verse;
+
+namespace EraLooks;
+
+// Draws the era cards of UI Rethemed - Research (icon, era name, "x / y researched") with their era's texture, progress fill and
+// accent border. Research's TreeView.DrawCard is shared by the tree view and the ring view, so one prefix covers both. The prefix
+// replaces the card's draw with the same layout; for a level with no era look, a level set to the player's own pick, or with the
+// setting off, it leaves the card to Research. If a Research update renames the draw, the cards keep Research's own look and the
+// mod writes one warning to the log (docs/adr/0005).
+internal static class ResearchCards
+{
+    private const string TreeViewType = "UIRethemed.Research.TreeView";
+    private const string SectionType = "UIRethemed.Research.TechSection";
+
+    // The card's progress colour: a faint base across the card, brighter on the finished part.
+    private const float BaseAlpha = 0.10f;
+    private const float FilledAlpha = 0.32f;
+    // The texture's strength behind the text, and the extra layers that build it up to full under the icon.
+    private const float TextPattern = 0.10f;
+    private const int FadeSteps = 4;
+
+    private static AccessTools.FieldRef<object, TechLevel> levelOf;
+    private static AccessTools.FieldRef<object, string> nameOf;
+    private static AccessTools.FieldRef<object, Texture> iconOf;
+    private static Func<object, Color> colorOf;
+    private static Func<object, Color> textOf;
+    private static AccessTools.FieldRef<object, int> totalOf;
+    private static AccessTools.FieldRef<object, int> finishedOf;
+
+    internal static void Patch(Harmony harmony)
+    {
+        var sectionType = AccessTools.TypeByName(SectionType);
+        var draw = AccessTools.Method(AccessTools.TypeByName(TreeViewType), "DrawCard");
+        if (sectionType == null) return; // Research isn't loaded
+        var level = AccessTools.Field(sectionType, "level");
+        var name = AccessTools.Field(sectionType, "name");
+        var icon = AccessTools.Field(sectionType, "icon");
+        // The colours are fields in some Research versions and properties in others.
+        colorOf = ColorReader(sectionType, "color");
+        textOf = ColorReader(sectionType, "text");
+        var total = AccessTools.Field(sectionType, "total");
+        var finished = AccessTools.Field(sectionType, "finished");
+        var args = draw?.GetParameters();
+        if (draw == null || args.Length != 3 || args[0].ParameterType != typeof(Rect) || args[1].ParameterType != sectionType || args[2].ParameterType != typeof(bool)
+            || level?.FieldType != typeof(TechLevel) || name?.FieldType != typeof(string) || !typeof(Texture).IsAssignableFrom(icon?.FieldType)
+            || colorOf == null || textOf == null || total?.FieldType != typeof(int) || finished?.FieldType != typeof(int))
+        {
+            // not translated
+            Log.Warning("[EraLooks] This version of UI Rethemed - Research draws its era cards differently, so they keep Research's own look instead of showing each era.");
+            return;
+        }
+        levelOf = AccessTools.FieldRefAccess<object, TechLevel>(level);
+        nameOf = AccessTools.FieldRefAccess<object, string>(name);
+        iconOf = AccessTools.FieldRefAccess<object, Texture>(icon);
+        totalOf = AccessTools.FieldRefAccess<object, int>(total);
+        finishedOf = AccessTools.FieldRefAccess<object, int>(finished);
+        harmony.Patch(draw, prefix: new HarmonyMethod(typeof(ResearchCards), nameof(DrawPrefix)));
+    }
+
+    private static Func<object, Color> ColorReader(Type type, string name)
+    {
+        var getter = AccessTools.PropertyGetter(type, name);
+        if (getter != null && getter.ReturnType == typeof(Color)) return o => (Color)getter.Invoke(o, null);
+        var field = AccessTools.Field(type, name);
+        return field != null && field.FieldType == typeof(Color) ? o => (Color)field.GetValue(o) : null;
+    }
+
+    // "x / y researched" with Research's own text, or "All N researched" once every project of the era is done.
+    internal static string CountText(int finished, int total) =>
+        total > 0 && finished >= total
+            ? "EraLooksMod_AllResearched".Translate(total).Resolve()
+            : "UIRethemedResearch_SectionCount".Translate(finished, total).Resolve();
+
+    // The era's palette accent (its green), or the section's own colour while the player keeps their own palette for that level.
+    private static Color AccentOf(TechLevel level, Color own)
+    {
+        var palette = CoreBridge.LookFor(level).palette;
+        var def = palette == null ? null : DefDatabase<ThemePaletteDef>.GetNamedSilentFail(palette);
+        return def != null && ColorUtility.TryParseHtmlString("#" + def.green, out var accent) ? accent : own;
+    }
+
+    // Returns false to skip Research's own draw.
+    private static bool DrawPrefix(Rect card, object section, bool small)
+    {
+        var level = levelOf(section);
+        var pattern = ResearchEras.PatternOf(level);
+        if (pattern == null) return true;
+
+        var accent = AccentOf(level, colorOf(section));
+        int finished = finishedOf(section), total = totalOf(section);
+        bool done = total > 0 && finished >= total;
+        float progress = total > 0 ? Mathf.Clamp01((float)finished / total) : 0f;
+
+        float slotSize = small ? 24f : 34f, pad = small ? 4f : 5f;
+        var slot = new Rect(card.x + pad, card.y + pad, slotSize, slotSize);
+
+        if (Event.current.type == EventType.Repaint)
+        {
+            Rounded.Fill(card, Theme.BG);
+            Rounded.Fill(card, Faces.Fade(accent, BaseAlpha));
+            if (done) Rounded.Fill(card, Faces.Fade(accent, FilledAlpha));
+            else if (progress > 0f)
+                Rounded.Fill(new Rect(card.x, card.y, Mathf.Max(4f, Mathf.Round(card.width * progress)), card.height), Faces.Fade(accent, FilledAlpha), Corners.TopLeft | Corners.BottomLeft);
+            using (Theme.PatternScope(pattern))
+                DrawTexture(card, slot.xMax + pad, accent);
+            Rounded.Border(card, accent);
+        }
+
+        Faces.Slot(slot, accent, 0.6f);
+        GUI.color = textOf(section);
+        CoreWidgets.CenteredIcon(slot, iconOf(section), small ? 16f : 22f);
+        GUI.color = Color.white;
+
+        float textX = slot.xMax + 8f, right = card.xMax - 8f;
+        if (done)
+        {
+            float check = small ? 14f : 18f;
+            var box = new Rect(right - check, card.y + (card.height - check) / 2f, check, check);
+            GUI.color = accent;
+            Widgets.DrawTextureFitted(box, CoreWidgets.CheckTex, 1f);
+            GUI.color = Color.white;
+            right = box.x - 6f;
+        }
+        float width = right - textX;
+        string count = CountText(finished, total);
+        // Near white with a hint of the accent: the era's own text colour was too faint on the lighter eras' fills.
+        var countColor = Color.Lerp(Color.white, accent, 0.3f);
+        if (width > 0f)
+        {
+            if (small)
+                CoreWidgets.Line(new Rect(textX, card.y, width, card.height - 2f), nameOf(section), Color.white, GameFont.Small, TextAnchor.MiddleLeft);
+            else
+            {
+                CoreWidgets.Line(new Rect(textX, card.y + 3f, width, 22f), nameOf(section), Color.white, GameFont.Small, TextAnchor.MiddleLeft);
+                CoreWidgets.Line(new Rect(textX, card.y + 23f, width, 16f), count, countColor, GameFont.Tiny, TextAnchor.MiddleLeft);
+            }
+        }
+        CoreWidgets.Tip(card, nameOf(section), count);
+        return false;
+    }
+
+    // The era texture over the whole card: faint behind the text, built up to full strength under the icon by clipped layers that
+    // all tile from the card's own corner, so they line up.
+    private static void DrawTexture(Rect card, float strongTo, Color accent)
+    {
+        var inner = card.ContractedBy(1f);
+        Theme.Pattern(inner, Faces.Fade(accent, TextPattern), false);
+        float lift = (1f - TextPattern) / FadeSteps, reach = (card.xMax - strongTo) * 0.5f;
+        for (int i = 0; i < FadeSteps; i++)
+        {
+            float clipRight = strongTo + reach * (FadeSteps - 1 - i) / FadeSteps;
+            var clip = new Rect(inner.x, inner.y, clipRight - inner.x, inner.height);
+            GUI.BeginGroup(clip);
+            Theme.Pattern(new Rect(inner.x - clip.x, inner.y - clip.y, inner.width, inner.height), Faces.Fade(accent, lift), false);
+            GUI.EndGroup();
+        }
+    }
+}

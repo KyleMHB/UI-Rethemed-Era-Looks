@@ -14,6 +14,7 @@
   <EraLooksMod_ResearchEras>Era looks in the research tree</EraLooksMod_ResearchEras>
   <EraLooksMod_ResearchErasTip>In the UI Rethemed - Research window, show the pattern you set below for each project's tech level in its icon square: on the nodes, in the tooltip, the Unlocks list, the details panel, the queue and the search results. A level set to your own pick keeps Research's own drawing.</EraLooksMod_ResearchErasTip>
   <EraLooksMod_ResearchErasNote>Needs UI Rethemed - Research. The rest of the window keeps your colony's look, also while Follow the era is off.</EraLooksMod_ResearchErasNote>
+  <EraLooksMod_AllResearched>All {0} researched</EraLooksMod_AllResearched>
   <EraLooksMod_On>On</EraLooksMod_On>
   <EraLooksMod_Off>Off</EraLooksMod_Off>
   <EraLooksMod_LooksHint>The look each tech level shows. Pick any palette or pattern UI Rethemed - Core has, or your own pick from Core's settings.</EraLooksMod_LooksHint>
