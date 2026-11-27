@@ -51,6 +51,7 @@ Each look gets five shots: the map with all of these; the hover cards for a big 
 | `StatusColours.cs` | `eralooks-checks` (`status-green`, `patches-applied`) |
 | `PlainAnimals.cs`, `Patches/Animals.xml`, `Patches/Wildlife.xml` | `eralooks-checks` (`patches-applied`); `eralooks-screens` for the drawn result (the Animals details header and icon boxes plain) |
 | `FactionEras.cs`, `FactionResolver.cs` | `eralooks-checks` (`faction-pattern`, `patches-applied`); `eralooks-screens` for the faction shots |
+| `ResearchEras.cs` | `eralooks-checks` (`research-pattern`, `patches-applied`); the squares themselves are judged by eye in the research window |
 | `PatternScroll.cs` | `eralooks-checks` (`patches-applied`) only; the snapped scroll is judged by eye in game |
 | `SettingsPage.cs` | `eralooks-screens` (settings page shot) only |
 | `Defs/`, `Textures/` | `eralooks-checks` (`defs-load`); `eralooks-screens-<era>` |
@@ -62,9 +63,10 @@ Each look gets five shots: the map with all of these; the hover cards for a big 
 | Case | Batch | Expected |
 | --- | --- | --- |
 | `eralooks.defs-load` | checks | Every era palette and pattern loads, with its texture. |
-| `eralooks.patches-applied` | checks | Every patch the loaded mods allow is in place (the frame update, pattern scroll, status colours, the six plain animal draws when Animals is loaded, Factions rows and pages). No `[EraLooks]` warning logged at startup. This is the case that catches an LFS update quietly turning a patch off. |
+| `eralooks.patches-applied` | checks | Every patch the loaded mods allow is in place (the frame update, pattern scroll, status colours, the six plain animal draws when Animals is loaded, Factions rows and pages, and Research's project square draws when Research is loaded). No `[EraLooks]` warning logged at startup. This is the case that catches an LFS update quietly turning a patch off. |
 | `eralooks.status-green` | checks | Under an era palette with its own green, status reads show Core's standard green while the accent keeps the era's. Under the player's own pick they pass through. |
 | `eralooks.faction-pattern` | checks | With Show each faction's era on, a faction gets its era's pattern; off, or with the own pick for that era, Factions decides. |
+| `eralooks.research-pattern` | checks | With Research loaded and Era looks in the research tree on, each tech level's project squares get that level's pattern, or the player's pick for it; with the own pick for that level, or the setting off, Research decides. |
 | `eralooks.reload-keeps-look` | checks | After a save and reload the colony's era look shows, and no Era Looks error was logged while loading. |
 | `eralooks.follows-era` | switching | Each tech level shows its era pattern and green. |
 | `eralooks.own-pick-kept` | switching | The player's saved Core pick is never written. |

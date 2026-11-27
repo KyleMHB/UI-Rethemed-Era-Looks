@@ -26,6 +26,7 @@ public class ChecksBatch : Batch
         new PlannedCase("eralooks.patches-applied", Levels.Mechanical),
         new PlannedCase("eralooks.status-green", Levels.Mechanical),
         new PlannedCase("eralooks.faction-pattern", Levels.Mechanical),
+        new PlannedCase("eralooks.research-pattern", Levels.Mechanical),
         new PlannedCase("eralooks.reload-keeps-look", Levels.Mechanical),
     };
 
@@ -42,6 +43,7 @@ public class ChecksBatch : Batch
         PatchesApplied(ctx);
         foreach (var w in StatusGreen(ctx)) yield return w;
         FactionPattern(ctx);
+        ResearchPattern(ctx);
 
         // The load path: a save and reload with Follow the era on. A NullReferenceException in CoreBridge while a game loaded
         // went unseen until 2026-11-17 (UpdateErrors now logs it, and the run fails on it).
@@ -100,6 +102,12 @@ public class ChecksBatch : Batch
             wanted.Add(("FactionEras.RowPrefix", 1, "Factions' FactionRail.Row"));
             wanted.Add(("FactionEras.LitFacePostfix", 1, "Core's CoreWidgets.LitFace"));
             wanted.Add(("FactionEras.ScopePrefix", 3, "Factions' Settlements, Overview and Leader pages"));
+        }
+        if (AccessTools.TypeByName("UIRethemed.Research.TechSection") != null)
+        {
+            wanted.Add(("ResearchEras.NodePrefix", 5, "Research's node square, details hero and Unlocks, queue card and search row"));
+            wanted.Add(("ResearchEras.TargetPrefix", 1, "Research's details requirement rows"));
+            wanted.Add(("ResearchEras.CardPrefix", 2, "Research's tooltip card head and Unlocks"));
         }
         var short_ = wanted.Where(w => (counts.TryGetValue(w.patch, out int n) ? n : 0) < w.least)
             .Select(w => $"{w.patch} patched {(counts.TryGetValue(w.patch, out int n) ? n : 0)}, expected at least {w.least} ({w.what})").ToList();
@@ -173,6 +181,49 @@ public class ChecksBatch : Batch
         string want = EraLooksSettings.DefaultPattern(group);
         ctx.Setup($"{faction.Name} ({group}): on {on}, own pick {own}, off {off}");
         c.Check(on == want && own == "null" && off == "null", $"expected on {want}, own pick null, off null");
+    }
+
+    // With Era looks in the research tree on, a project's square takes its tech level's pattern; with the player's own pick for
+    // that level, or the setting off, it is left to Research (null). Checked on each tech level with an era look.
+    private static void ResearchPattern(BatchContext ctx)
+    {
+        var c = ctx.Begin("eralooks.research-pattern");
+        var patternOf = AccessTools.Method(AccessTools.TypeByName("EraLooks.ResearchEras"), "PatternOf");
+        if (patternOf == null || AccessTools.TypeByName("UIRethemed.Research.TechSection") == null)
+        {
+            c.SetupFailed(patternOf == null ? "ResearchEras.PatternOf not found" : "UI Rethemed - Research isn't loaded");
+            return;
+        }
+        // Research lists its sections only once its window has been built, so check every level with an era look.
+        var levels = Enum.GetValues(typeof(TechLevel)).Cast<TechLevel>().Where(l => EraLooksSettings.GroupOf(l) != null).ToList();
+        var settings = EraLooksMod.Settings;
+        string Of(TechLevel level) => (patternOf.Invoke(null, new object[] { level }) as PatternDef)?.defName ?? "null";
+        var wrong = new List<string>();
+
+        settings.researchEras = true;
+        foreach (var level in levels)
+        {
+            string want = EraLooksSettings.DefaultPattern(EraLooksSettings.GroupOf(level).Value), got = Of(level);
+            if (got != want) wrong.Add($"{level} on: {got}, expected {want}");
+        }
+        var first = levels[0];
+        var group = EraLooksSettings.GroupOf(first).Value;
+        settings.SetPattern(group, EraLooksSettings.OwnPick);
+        string own = Of(first);
+        if (own != "null") wrong.Add($"{first} own pick: {own}, expected null");
+        settings.ResetLooks();
+        // A picked pattern shows in place of the era's.
+        var picked = DefDatabase<PatternDef>.AllDefsListForReading.First(d => d.defName != EraLooksSettings.DefaultPattern(group));
+        settings.SetPattern(group, picked.defName);
+        string pick = Of(first);
+        if (pick != picked.defName) wrong.Add($"{first} picked {picked.defName}: {pick}");
+        settings.ResetLooks();
+        settings.researchEras = false;
+        string off = Of(first);
+        if (off != "null") wrong.Add($"{first} off: {off}, expected null");
+        settings.researchEras = true;
+        ctx.Setup($"{string.Join(", ", levels)}: each level its default pattern; {first} own pick {own}, picked {pick}, off {off}");
+        c.Check(wrong.Count == 0, string.Join("; ", wrong));
     }
 
     private static IEnumerable<Wait> AfterReload(BatchContext ctx)
