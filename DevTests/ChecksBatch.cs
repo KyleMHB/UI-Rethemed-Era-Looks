@@ -208,7 +208,13 @@ public class ChecksBatch : Batch
         }
         // Research lists its sections only once its window has been built, so check every level with an era look.
         var levels = Enum.GetValues(typeof(TechLevel)).Cast<TechLevel>().Where(l => EraLooksSettings.GroupOf(l) != null).ToList();
+        if (levels.Count == 0)
+        {
+            c.SetupFailed("no tech level has an era look");
+            return;
+        }
         var settings = EraLooksMod.Settings;
+        using var guard = new SettingsGuard();
         string Of(TechLevel level) => (patternOf.Invoke(null, new object[] { level }) as PatternDef)?.defName ?? "null";
         var wrong = new List<string>();
 
@@ -243,14 +249,20 @@ public class ChecksBatch : Batch
     private static void ResearchRing(BatchContext ctx)
     {
         var c = ctx.Begin("eralooks.research-ring");
-        var accentOf = AccessTools.Method(AccessTools.TypeByName("EraLooks.ResearchRings"), "AccentOf");
+        var accentOf = AccessTools.Method(AccessTools.TypeByName("EraLooks.ResearchEras"), "AccentOf");
         if (accentOf == null || AccessTools.TypeByName("UIRethemed.Research.TechSection") == null)
         {
-            c.SetupFailed(accentOf == null ? "ResearchRings.AccentOf not found" : "UI Rethemed - Research isn't loaded");
+            c.SetupFailed(accentOf == null ? "ResearchEras.AccentOf not found" : "UI Rethemed - Research isn't loaded");
             return;
         }
         var levels = Enum.GetValues(typeof(TechLevel)).Cast<TechLevel>().Where(l => EraLooksSettings.GroupOf(l) != null).ToList();
+        if (levels.Count == 0)
+        {
+            c.SetupFailed("no tech level has an era look");
+            return;
+        }
         var settings = EraLooksMod.Settings;
+        using var guard = new SettingsGuard();
         string Of(TechLevel level) => accentOf.Invoke(null, new object[] { level }) is Color color ? Hex(color) : "null";
         string Green(EraGroup group)
         {
@@ -321,9 +333,15 @@ public class ChecksBatch : Batch
         bool Current(TechLevel level) => (bool)isCurrent.Invoke(null, new object[] { level });
         float Strength(float time) => (float)strength.Invoke(null, new object[] { time });
         var levels = Enum.GetValues(typeof(TechLevel)).Cast<TechLevel>().Where(l => EraLooksSettings.GroupOf(l) != null).ToList();
+        if (levels.Count == 0)
+        {
+            c.SetupFailed("no tech level has an era look");
+            return;
+        }
         var settings = EraLooksMod.Settings;
         var core = UIRethemedCoreMod.Settings;
         bool animations = core.animations;
+        using var guard = new SettingsGuard();
         var wrong = new List<string>();
 
         settings.researchEras = true;
@@ -333,16 +351,24 @@ public class ChecksBatch : Batch
             var lit = levels.Where(Current).ToList();
             if (lit.Count != 1 || lit[0] != era) wrong.Add($"colony in {era}: glowing {(lit.Count == 0 ? "none" : string.Join("+", lit))}");
         }
-        Faction.OfPlayer.def.techLevel = levels[0];
         settings.researchEras = false;
         if (levels.Any(Current)) wrong.Add("setting off: an era still glows");
         settings.researchEras = true;
 
-        core.animations = true;
-        float movingA = Strength(0f), movingB = Strength(1f);
-        core.animations = false;
-        float stillA = Strength(0f), stillB = Strength(1f);
-        core.animations = animations;
+        float movingA, movingB, stillA, stillB;
+        try
+        {
+            core.animations = true;
+            movingA = Strength(0f);
+            movingB = Strength(1f);
+            core.animations = false;
+            stillA = Strength(0f);
+            stillB = Strength(1f);
+        }
+        finally
+        {
+            core.animations = animations;
+        }
         if (Mathf.Approximately(movingA, movingB)) wrong.Add($"animations on: strength stays {movingA}");
         if (!Mathf.Approximately(stillA, stillB)) wrong.Add($"animations off: strength moves {stillA} to {stillB}");
         ctx.Setup($"One era glows per colony era over {levels.Count} levels; animations on {movingA:0.00}/{movingB:0.00}, off {stillA:0.00}/{stillB:0.00}");
@@ -361,6 +387,34 @@ public class ChecksBatch : Batch
         ctx.Setup($"After reload in {era}: pattern {shown}, palette {EraLooksMod.ShownLook ?? "own pick"}, {errors} Era Looks errors while loading");
         c.Check(shown == want && errors == 0, $"expected pattern {want} and no Era Looks errors");
         TestState.Restore();
+    }
+
+    // Puts back what the Research cases change: the research setting, every era's palette and pattern pick, and the colony's tech
+    // level, so a later case, or the player's own settings after a run, don't see them.
+    private sealed class SettingsGuard : IDisposable
+    {
+        private readonly bool researchEras = EraLooksMod.Settings.researchEras;
+        private readonly TechLevel era = Faction.OfPlayer.def.techLevel;
+        private readonly EraLooks.EraGroup[] groups = (EraLooks.EraGroup[])Enum.GetValues(typeof(EraLooks.EraGroup));
+        private readonly string[] palettes, patterns;
+
+        internal SettingsGuard()
+        {
+            palettes = groups.Select(g => EraLooksMod.Settings.PaletteFor(g)).ToArray();
+            patterns = groups.Select(g => EraLooksMod.Settings.PatternFor(g)).ToArray();
+        }
+
+        public void Dispose()
+        {
+            var settings = EraLooksMod.Settings;
+            settings.researchEras = researchEras;
+            Faction.OfPlayer.def.techLevel = era;
+            for (int i = 0; i < groups.Length; i++)
+            {
+                settings.SetPalette(groups[i], palettes[i]);
+                settings.SetPattern(groups[i], patterns[i]);
+            }
+        }
     }
 
     private static string Hex(Color c) => ColorUtility.ToHtmlStringRGB(c);
