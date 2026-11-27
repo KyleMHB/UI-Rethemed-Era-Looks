@@ -27,6 +27,7 @@ public class ChecksBatch : Batch
         new PlannedCase("eralooks.status-green", Levels.Mechanical),
         new PlannedCase("eralooks.faction-pattern", Levels.Mechanical),
         new PlannedCase("eralooks.research-pattern", Levels.Mechanical),
+        new PlannedCase("eralooks.research-ring", Levels.Mechanical),
         new PlannedCase("eralooks.reload-keeps-look", Levels.Mechanical),
     };
 
@@ -44,6 +45,7 @@ public class ChecksBatch : Batch
         foreach (var w in StatusGreen(ctx)) yield return w;
         FactionPattern(ctx);
         ResearchPattern(ctx);
+        ResearchRing(ctx);
 
         // The load path: a save and reload with Follow the era on. A NullReferenceException in CoreBridge while a game loaded
         // went unseen until 2026-11-17 (UpdateErrors now logs it, and the run fails on it).
@@ -108,6 +110,9 @@ public class ChecksBatch : Batch
             wanted.Add(("ResearchEras.NodePrefix", 5, "Research's node square, details hero and Unlocks, queue card and search row"));
             wanted.Add(("ResearchEras.TargetPrefix", 1, "Research's details requirement rows"));
             wanted.Add(("ResearchEras.CardPrefix", 2, "Research's tooltip card head and Unlocks"));
+            wanted.Add(("ResearchRings.BandsPrefix", 1, "Research's ring view bands (the era accent on each ring)"));
+            wanted.Add(("ResearchRings.PatternsPrefix", 1, "Research's ring patterns (the era texture on each ring)"));
+            wanted.Add(("ResearchRings.ForPrefix", 1, "Research's own band pattern, held back where an era texture shows"));
         }
         var short_ = wanted.Where(w => (counts.TryGetValue(w.patch, out int n) ? n : 0) < w.least)
             .Select(w => $"{w.patch} patched {(counts.TryGetValue(w.patch, out int n) ? n : 0)}, expected at least {w.least} ({w.what})").ToList();
@@ -223,6 +228,53 @@ public class ChecksBatch : Batch
         if (off != "null") wrong.Add($"{first} off: {off}, expected null");
         settings.researchEras = true;
         ctx.Setup($"{string.Join(", ", levels)}: each level its default pattern; {first} own pick {own}, picked {pick}, off {off}");
+        c.Check(wrong.Count == 0, string.Join("; ", wrong));
+    }
+
+    // A ring takes its tech level's era accent (the palette's green) and holds Research's own colour back when the setting is off or
+    // the player keeps their own palette for that level. The ring's texture is ResearchPattern's pattern.
+    private static void ResearchRing(BatchContext ctx)
+    {
+        var c = ctx.Begin("eralooks.research-ring");
+        var accentOf = AccessTools.Method(AccessTools.TypeByName("EraLooks.ResearchRings"), "AccentOf");
+        if (accentOf == null || AccessTools.TypeByName("UIRethemed.Research.TechSection") == null)
+        {
+            c.SetupFailed(accentOf == null ? "ResearchRings.AccentOf not found" : "UI Rethemed - Research isn't loaded");
+            return;
+        }
+        var levels = Enum.GetValues(typeof(TechLevel)).Cast<TechLevel>().Where(l => EraLooksSettings.GroupOf(l) != null).ToList();
+        var settings = EraLooksMod.Settings;
+        string Of(TechLevel level) => accentOf.Invoke(null, new object[] { level }) is Color color ? Hex(color) : "null";
+        string Green(EraGroup group)
+        {
+            var palette = DefDatabase<ThemePaletteDef>.GetNamed(EraLooksSettings.DefaultPalette(group));
+            return ColorUtility.TryParseHtmlString("#" + palette.green, out var color) ? Hex(color) : "unparsed " + palette.green;
+        }
+        var wrong = new List<string>();
+
+        settings.researchEras = true;
+        foreach (var level in levels)
+        {
+            string want = Green(EraLooksSettings.GroupOf(level).Value), got = Of(level);
+            if (got != want) wrong.Add($"{level} on: {got}, expected {want}");
+        }
+        var first = levels[0];
+        var group = EraLooksSettings.GroupOf(first).Value;
+        settings.SetPalette(group, EraLooksSettings.OwnPick);
+        string own = Of(first);
+        if (own != "null") wrong.Add($"{first} own palette: {own}, expected null");
+        // A picked palette's own green shows.
+        var picked = DefDatabase<ThemePaletteDef>.AllDefsListForReading.First(d => d.defName != EraLooksSettings.DefaultPalette(group) && ColorUtility.TryParseHtmlString("#" + d.green, out _));
+        settings.SetPalette(group, picked.defName);
+        string pick = Of(first);
+        ColorUtility.TryParseHtmlString("#" + picked.green, out var pickedGreen);
+        if (pick != Hex(pickedGreen)) wrong.Add($"{first} picked {picked.defName}: {pick}, expected {Hex(pickedGreen)}");
+        settings.ResetLooks();
+        settings.researchEras = false;
+        string off = Of(first);
+        if (off != "null") wrong.Add($"{first} off: {off}, expected null");
+        settings.researchEras = true;
+        ctx.Setup($"{string.Join(", ", levels.Select(l => $"{l} {Of(l)}"))}; {first} own palette {own}, picked {pick}, off {off}");
         c.Check(wrong.Count == 0, string.Join("; ", wrong));
     }
 

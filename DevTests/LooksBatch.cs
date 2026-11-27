@@ -43,7 +43,7 @@ public class LooksBatch : Batch
     {
         ("menu", "Menu"), ("factions", "Factions"), ("ideology", "Ideos"), ("relationships", "UIRethemedRelationships_Relationships"),
         ("architect", "Architect"), ("animals", "Animals"), ("wildlife", "Wildlife"), ("quests", "Quests"), ("history", "History"),
-        ("calendar", "UIRethemedNotifications_Calendar"), ("work", "Work"),
+        ("calendar", "UIRethemedNotifications_Calendar"), ("work", "Work"), ("research-rings", "Research"),
     };
 
     // The selected colonist's inspector tabs, drawn by UI Rethemed - Inspector Tabs when it is loaded.
