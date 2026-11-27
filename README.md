@@ -18,6 +18,7 @@ This RimWorld add-on for Lazy Friday Studio's **UI Rethemed** gives each of the 
 - The look follows your colony's tech level and changes the moment research or a mod such as VFE Tribals raises it.
 - Your own pick in UI Rethemed - Core is never overwritten. It shows at the main menu and whenever Follow the era is off.
 - In the UI Rethemed - Factions window, each faction shows the pattern for its own tech level. You can turn this off.
+- In the UI Rethemed - Research window, each era's ring and card show that era's texture, each card shows how far its era has got, and your colony's era glows. You can turn this off.
 - Items you can't use still show Core's line hatching while an era pattern is on.
 - Colours that show a state, such as need bars and health, keep the standard green, so a full bar and a half-empty one still look different.
 - Choose the palette and pattern for each era yourself, from every one UI Rethemed - Core has, or keep your own pick for an era. The settings show a preview and the palette colours for each tech level.
@@ -41,7 +42,7 @@ UI Rethemed tints the textures with the active palette and draws them behind tex
 - [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077).
 - [UI Rethemed - Core](https://steamcommunity.com/sharedfiles/filedetails/?id=3832843406) by Lazy Friday Studio, version 1.10.0 or later.
 
-UI Rethemed - Factions is optional. The faction patterns only show when it's loaded. No DLC is needed.
+UI Rethemed - Factions and UI Rethemed - Research are optional. Their era patterns only show when they're loaded. No DLC is needed.
 
 ## Installation
 
@@ -59,6 +60,7 @@ In **Options > Mod options > UI Rethemed - Era Looks**:
 
 - **Follow the era** (on by default): while a game is loaded, shows the look for your colony's tech level in place of your own pick.
 - **Show each faction's era** (on by default): in the UI Rethemed - Factions window, each faction's list row, header card and icon boxes show the pattern for that faction's tech level. A selected faction's graph pages and leader card show its pattern too.
+- **Era looks in the research tree** (on by default): in the UI Rethemed - Research window, each era's ring and card show that era's texture and accent colour, each project's icon square shows the texture for its own tech level, and your colony's era glows. The glow pulses slowly, and holds still when Core's animations are off. It works whether or not Follow the era is on.
 - **Look for each era**: a palette and a pattern for each tech level, animal through archotech. Each opens a list of every palette or pattern UI Rethemed - Core has, plus **Your own pick** to keep yours for that era. **Reset to defaults** puts the era looks back.
 
 While UI Rethemed - Core's settings page is open, your own pick shows, so changes you make there appear as you make them. Core's settings say Era Looks is overriding the look.
@@ -79,6 +81,7 @@ Each palette or pattern key takes a defName, such as `UIRethemedCore_Slate` or `
 - Safe to add to or remove from an existing save. Nothing is stored in your save; your settings live in the mod settings.
 - If you remove the mod while an era pattern is picked by hand, UI Rethemed - Core goes back to its honeycomb. Colours you applied from an era palette stay as your own colours.
 - The faction patterns need the UI Rethemed - Factions update from 16 November 2026 or later. With an older Factions, the mod writes one warning to the log and factions show your colony's pattern. The pattern behind each row of the faction list still hooks into how Factions draws that list. If a Factions update changes the list, the rows lose that pattern and the mod writes one warning to the log.
+- Research has no public interface for this, so the research window hooks into how Research draws its rings, cards and project squares. If a Research update changes one of them, that part keeps Research's own look and the mod writes one warning to the log.
 - Not related to combat, so Combat Extended makes no difference.
 
 ## Credits

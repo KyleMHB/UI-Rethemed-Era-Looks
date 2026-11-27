@@ -23,6 +23,7 @@ This add-on for Lazy Friday Studio's [b]UI Rethemed[/b] gives each of RimWorld's
 [*]Your own pick in UI Rethemed - Core is never overwritten. It shows at the main menu and whenever Follow the era is off.
 [*]The UI Rethemed - Factions window shows each faction in the pattern for its own tech level. You can turn this off.
 [*]Colours that show a state, such as need bars and health, keep the standard green, so a full bar and a half-empty one still look different.
+[*]In the UI Rethemed - Research window, each era's ring and card show that era's texture, each card shows how far its era has got, and your colony's era glows. You can turn this off.
 [*]Items you can't use still show Core's line hatching while an era pattern is on.
 [*]Choose the palette and pattern for each era yourself, from every one UI Rethemed - Core has, or keep your own pick for an era. The settings show a preview and the palette colours for each tech level.
 [*]Four stone wall patterns to choose from as well: castle ashlar, coursed drystone, random rubble and levelled rubble.
@@ -57,6 +58,11 @@ The UI Rethemed - Factions window shows every faction in the pattern for its own
 
 To keep every faction in your colony's look, turn off [b]Show each faction's era[/b] in this mod's settings. It needs UI Rethemed - Factions.
 
+[h2]Eras in the research window[/h2]
+With UI Rethemed - Research loaded, each era's ring in the ring view shows its texture as a quiet background in that era's accent colour. Each era card shows the texture too, fills from left to right as its projects get researched, and shows a check and "All N researched" once the era is done. Every project's icon square uses the texture for its own tech level, so a Neolithic project shows split wood.
+
+Your colony's era glows on its ring and its card. The glow pulses slowly, and holds still when UI Rethemed's animations are off. To get Research's own look back, turn off [b]Era looks in the research tree[/b] in this mod's settings.
+
 [h1]How to Use[/h1]
 
 [list]
@@ -72,6 +78,7 @@ To keep every faction in your colony's look, turn off [b]Show each faction's era
 [list]
 [*][b]Follow the era[/b] (on by default): while a game is loaded, shows the look for your colony's tech level in place of your own pick.
 [*][b]Show each faction's era[/b] (on by default): shows each faction in the pattern for its own tech level in the UI Rethemed - Factions window, as described above.
+[*][b]Era looks in the research tree[/b] (on by default): shows the eras in the UI Rethemed - Research window, as described above. It works whether or not Follow the era is on.
 [*][b]Look for each era[/b]: a palette and a pattern for each tech level, animal through archotech. Each opens a list of every palette or pattern UI Rethemed - Core has, plus [b]Your own pick[/b] to keep yours for that era. [b]Reset to defaults[/b] puts the era looks back.
 [/list]
 
@@ -88,7 +95,7 @@ Supports [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3586136174]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832843406]UI Rethemed - Core[/url] by Lazy Friday Studio, version 1.10.0 or later.
 [/list]
 
-UI Rethemed - Factions is optional. The faction patterns only show when it's loaded.
+UI Rethemed - Factions and UI Rethemed - Research are optional. Their era patterns only show when they're loaded.
 
 No DLC is needed.
 
@@ -100,6 +107,7 @@ No DLC is needed.
 [*]Safe to add to or remove from an existing save. Nothing is stored in your save; your settings live in the mod settings.
 [*]If you remove the mod while an era pattern is picked by hand, UI Rethemed - Core goes back to its honeycomb. Colours you applied from an era palette stay as your own colours.
 [*]The faction patterns need the UI Rethemed - Factions update from 16 November 2026 or later. With an older Factions, the mod writes one warning to the log and factions show your colony's pattern. If a Factions update changes how it draws its faction list, the rows lose their pattern and the mod writes one warning to the log.
+[*]Research has no public interface for this, so the research window hooks into how Research draws its rings, cards and project squares. If a Research update changes one of them, that part keeps Research's own look and the mod writes one warning to the log.
 [*]Not related to combat, so Combat Extended makes no difference.
 [/list]
 
