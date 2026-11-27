@@ -15,6 +15,7 @@ internal static class SettingsPage
 {
     private const string SwitchingKey = "Switching";
     private const string FactionsKey = "Factions";
+    private const string ResearchKey = "Research";
     private const float OptionsShare = 0.32f;
     private const float ColumnGap = 20f;
     private const float PreviewHeight = 34f;
@@ -67,7 +68,7 @@ internal static class SettingsPage
 
     private static List<string> StartOpen()
     {
-        var open = new List<string> { SwitchingKey, FactionsKey };
+        var open = new List<string> { SwitchingKey, FactionsKey, ResearchKey };
         foreach (EraGroup group in Enum.GetValues(typeof(EraGroup))) open.Add(group.ToString());
         return open;
     }
@@ -88,7 +89,16 @@ internal static class SettingsPage
             (Settings.followEra ? "EraLooksMod_On" : "EraLooksMod_Off").Translate(), SwitchingCard);
         y = Cards.Card(y, width, FactionsKey, FactionsTex, "EraLooksMod_FactionsCard".Translate(),
             (Settings.factionEras ? "EraLooksMod_On" : "EraLooksMod_Off").Translate(), FactionsCard);
+        y = Cards.Card(y, width, ResearchKey, FactionsTex, "EraLooksMod_ResearchCard".Translate(),
+            (Settings.researchEras ? "EraLooksMod_On" : "EraLooksMod_Off").Translate(), ResearchCard);
         return y;
+    }
+
+    private static void ResearchCard(Listing_Standard listing)
+    {
+        SettingsCards.Tick(listing, "EraLooksMod_ResearchEras".Translate(), ref Settings.researchEras, "EraLooksMod_ResearchErasTip".Translate());
+        listing.Gap(4f);
+        SettingsCards.Hint(listing, "EraLooksMod_ResearchErasNote".Translate());
     }
 
     private static void SwitchingCard(Listing_Standard listing)

@@ -30,6 +30,7 @@ internal static class CoreBridge
         harmony.Patch(AccessTools.Method(typeof(Root_Play), nameof(Root_Play.Update)), postfix: new HarmonyMethod(typeof(CoreBridge), nameof(Update)));
         harmony.Patch(AccessTools.Method(typeof(Root_Entry), nameof(Root_Entry.Update)), postfix: new HarmonyMethod(typeof(CoreBridge), nameof(Update)));
         FactionEras.Patch(harmony);
+        ResearchEras.Patch(harmony);
         PlainAnimals.Patch(harmony);
         StatusColours.Patch(harmony);
         PatternScroll.Patch(harmony);

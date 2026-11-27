@@ -49,6 +49,8 @@ public class EraLooksSettings : ModSettings
     public bool followEra = true;
     // Show each faction's own era pattern in UI Rethemed - Factions.
     public bool factionEras = FactionErasDefault;
+    // Show each project's era in UI Rethemed - Research. On by default; independent of Follow the era.
+    public bool researchEras = true;
 
     // Def names per era group, or null for the era look made for it.
     private static readonly int GroupCount = Enum.GetValues(typeof(EraGroup)).Length;
@@ -110,6 +112,7 @@ public class EraLooksSettings : ModSettings
     {
         Scribe_Values.Look(ref followEra, "followEra", true);
         Scribe_Values.Look(ref factionEras, "factionEras", FactionErasDefault);
+        Scribe_Values.Look(ref researchEras, "researchEras", true);
         foreach (EraGroup group in Enum.GetValues(typeof(EraGroup)))
         {
             Scribe_Values.Look(ref palettes[(int)group], group.ToString().ToLowerInvariant() + "Palette");

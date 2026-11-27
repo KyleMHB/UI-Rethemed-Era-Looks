@@ -10,6 +10,10 @@
   <EraLooksMod_Switching>Switching</EraLooksMod_Switching>
   <EraLooksMod_FactionsCard>Factions window</EraLooksMod_FactionsCard>
   <EraLooksMod_FactionErasNote>Needs UI Rethemed - Factions. Factions in other eras' looks can be mistaken for a change to your own colony's look.</EraLooksMod_FactionErasNote>
+  <EraLooksMod_ResearchCard>Research window</EraLooksMod_ResearchCard>
+  <EraLooksMod_ResearchEras>Era looks in the research tree</EraLooksMod_ResearchEras>
+  <EraLooksMod_ResearchErasTip>In the UI Rethemed - Research window, show the pattern you set below for each project's tech level in its icon square: on the nodes, in the tooltip, the Unlocks list, the details panel, the queue and the search results. A level set to your own pick keeps Research's own drawing.</EraLooksMod_ResearchErasTip>
+  <EraLooksMod_ResearchErasNote>Needs UI Rethemed - Research. The rest of the window keeps your colony's look, also while Follow the era is off.</EraLooksMod_ResearchErasNote>
   <EraLooksMod_On>On</EraLooksMod_On>
   <EraLooksMod_Off>Off</EraLooksMod_Off>
   <EraLooksMod_LooksHint>The look each tech level shows. Pick any palette or pattern UI Rethemed - Core has, or your own pick from Core's settings.</EraLooksMod_LooksHint>

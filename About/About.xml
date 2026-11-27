@@ -23,6 +23,7 @@
     <li>brrainz.harmony</li>
     <li>LazyFridayStudio.UIRethemed.Core</li>
     <li>LazyFridayStudio.UIRethemed.Factions</li>
+    <li>LazyFridayStudio.UIRethemed.Research</li>
     <li>Garethp.ModlistConfigurator</li>
   </loadAfter>
   <description>Gives Lazy Friday Studio's UI Rethemed a look for each tech level, so a tribal or medieval colony doesn't get the spacer-style honeycomb.
