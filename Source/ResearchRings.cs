@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using RimWorld;
 using UIRethemed.Core;
@@ -27,12 +28,16 @@ internal static class ResearchRings
 
     private delegate float TilesIn(Vector2 centre, float inner, float outer, Rect view, Vector2 tile);
 
+    private delegate bool Crosses(Rect view, Vector2 origin, float inner, float outer);
+
     private static DrawRing drawRing;
     private static TilesIn tilesIn;
+    private static Crosses crosses;
     private static AccessTools.FieldRef<object, TechLevel> levelOf;
     private static AccessTools.FieldRef<object, float[]> innerOf;
     private static AccessTools.FieldRef<object, float[]> outerOf;
-    private static Func<bool> bandPatterns;
+    private static AccessTools.FieldRef<object, bool> bandPatternsOf;
+    private static FieldInfo currentSettings;
 
     // True while Bands runs: a section's colour then reads as its era accent.
     private static bool inBands;
@@ -50,6 +55,7 @@ internal static class ResearchRings
         var ring = AccessTools.TypeByName("UIRethemed.Research.PatternRing");
         var draw = ring == null ? null : AccessTools.Method(ring, "Draw");
         var tiles = ring == null ? null : AccessTools.Method(ring, "TilesIn");
+        var crossing = ringView == null ? null : AccessTools.Method(ringView, "Crosses");
         var result = AccessTools.TypeByName("UIRethemed.Research.RingResult");
         var level = AccessTools.Field(sectionType, "level");
         var color = AccessTools.PropertyGetter(sectionType, "color");
@@ -59,10 +65,10 @@ internal static class ResearchRings
         var band = settings == null ? null : AccessTools.Field(settings, "bandPatterns");
         var current = AccessTools.Field(AccessTools.TypeByName("UIRethemed.Research.UIRethemedResearchMod"), "Settings");
 
-        if (bands == null || patterns == null || bandPattern == null || draw == null || tiles == null || level == null || color == null
+        if (crossing == null || bands == null || patterns == null || bandPattern == null || draw == null || tiles == null || level == null || color == null
             || inner == null || outer == null || band == null || current == null
             || color.ReturnType != typeof(Color) || inner.FieldType != typeof(float[]) || outer.FieldType != typeof(float[])
-            || draw.GetParameters().Length != 8 || tiles.GetParameters().Length != 5
+            || crossing.GetParameters().Length != 4 || crossing.ReturnType != typeof(bool) || band.FieldType != typeof(bool) || draw.GetParameters().Length != 8 || tiles.GetParameters().Length != 5
             || !Array.Exists(bandPattern.GetParameters(), p => p.Name == "section") || bandPattern.ReturnType != typeof(bool))
         {
             // not translated
@@ -74,22 +80,14 @@ internal static class ResearchRings
         levelOf = AccessTools.FieldRefAccess<object, TechLevel>(level);
         innerOf = AccessTools.FieldRefAccess<object, float[]>(inner);
         outerOf = AccessTools.FieldRefAccess<object, float[]>(outer);
-        bandPatterns = () => current.GetValue(null) is { } s && (bool)band.GetValue(s);
+        crosses = (Crosses)crossing.CreateDelegate(typeof(Crosses));
+        currentSettings = current;
+        bandPatternsOf = AccessTools.FieldRefAccess<object, bool>(band);
 
         harmony.Patch(bands, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(BandsPrefix)), postfix: new HarmonyMethod(typeof(ResearchRings), nameof(BandsPostfix)), finalizer: new HarmonyMethod(typeof(ResearchRings), nameof(BandsFinalizer)));
         harmony.Patch(color, postfix: new HarmonyMethod(typeof(ResearchRings), nameof(ColorPostfix)));
         harmony.Patch(patterns, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(PatternsPrefix)), finalizer: new HarmonyMethod(typeof(ResearchRings), nameof(PatternsFinalizer)));
         harmony.Patch(bandPattern, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(BandPatternPrefix)));
-    }
-
-    // The era's palette accent (its green) for a ring, or null to keep Research's: the setting is off, the player keeps their own
-    // palette for the level, or the level has no era look.
-    internal static Color? AccentOf(TechLevel level)
-    {
-        if (EraLooksMod.Settings is not { researchEras: true }) return null;
-        var name = CoreBridge.LookFor(level).palette;
-        var palette = name == null ? null : DefDatabase<ThemePaletteDef>.GetNamedSilentFail(name);
-        return palette != null && ColorUtility.TryParseHtmlString("#" + palette.green, out var accent) ? accent : null;
     }
 
     private static void BandsPrefix() => inBands = true;
@@ -111,9 +109,9 @@ internal static class ResearchRings
             for (int i = 0; i < sections.Count && i < outers.Length; i++)
             {
                 var level = levelOf(sections[i]);
-                if (!ResearchGlow.IsCurrent(level) || AccentOf(level) is not { } accent) continue;
+                if (!ResearchGlow.IsCurrent(level) || ResearchEras.AccentOf(level) is not { } accent) continue;
                 float inner = inners[i] * scale, outer = outers[i] * scale;
-                if (Band(view, origin, inner, outer)) ResearchGlow.Ring(origin, inner, outer, accent);
+                if (OnScreen(view, origin, inner, outer)) ResearchGlow.Ring(origin, inner, outer, accent);
             }
         }
         finally
@@ -126,7 +124,7 @@ internal static class ResearchRings
     // that Research computes from the level, so it can't be written ahead of the call.
     private static void ColorPostfix(object __instance, ref Color __result)
     {
-        if (inBands && AccentOf(levelOf(__instance)) is { } accent) __result = new Color(accent.r, accent.g, accent.b, __result.a);
+        if (inBands && ResearchEras.AccentOf(levelOf(__instance)) is { } accent) __result = new Color(accent.r, accent.g, accent.b, __result.a);
     }
 
     // Draws the era textures, then lets Research's Patterns run for the sections left to it.
@@ -134,21 +132,22 @@ internal static class ResearchRings
     {
         drawnHere.Clear();
         inPatterns = true;
-        if (!bandPatterns()) return;
+        if (currentSettings.GetValue(null) is not { } settings || !bandPatternsOf(settings)) return;
         float zoom = 2f * scale;
         float fade = Mathf.InverseLerp(0.12f, 0.25f, zoom);
         if (fade <= 0f) return;
+        zoom *= Theme.PatternScale(Surface.Background);
         var inners = innerOf(rings);
         var outers = outerOf(rings);
         for (int i = 0; i < sections.Count && i < outers.Length; i++)
         {
             var section = sections[i];
-            if (AccentOf(levelOf(section)) is not { } accent || ResearchEras.PatternOf(levelOf(section)) is not { } def) continue;
+            if (ResearchEras.AccentOf(levelOf(section)) is not { } accent || ResearchEras.PatternOf(levelOf(section)) is not { } def) continue;
             var tex = def.TexFor(Surface.Background);
             if (tex == null || !def.TilesOn(Surface.Background)) continue;
             drawnHere.Add(section);
             float inner = inners[i] * scale, outer = outers[i] * scale;
-            if (!Band(view, origin, inner, outer)) continue;
+            if (!OnScreen(view, origin, inner, outer)) continue;
             var tile = def.TileSizeFor(Surface.Background) * zoom;
             float tileFade = fade * Mathf.InverseLerp(5000f, 2500f, tilesIn(origin, inner, outer, view, tile));
             if (tileFade <= 0f) continue;
@@ -175,15 +174,7 @@ internal static class ResearchRings
         return false;
     }
 
-    // RingView.Band and Crosses, which take the internal RingResult and so can't be called from here: whether the ring's band
-    // is on screen at all.
-    private static bool Band(Rect view, Vector2 origin, float inner, float outer)
-    {
-        if (outer <= inner || outer > 30000f) return false;
-        var nearest = new Vector2(Mathf.Clamp(origin.x, view.xMin, view.xMax), Mathf.Clamp(origin.y, view.yMin, view.yMax));
-        float near = Vector2.Distance(origin, nearest);
-        float far = Mathf.Max(Mathf.Max(Vector2.Distance(origin, new Vector2(view.xMin, view.yMin)), Vector2.Distance(origin, new Vector2(view.xMax, view.yMin))),
-            Mathf.Max(Vector2.Distance(origin, new Vector2(view.xMin, view.yMax)), Vector2.Distance(origin, new Vector2(view.xMax, view.yMax))));
-        return near <= outer && far >= inner;
-    }
+    // RingView.Band for a ring's already scaled edges: whether its band is on screen at all, with Research's own Crosses.
+    private static bool OnScreen(Rect view, Vector2 origin, float inner, float outer) =>
+        outer > inner && outer <= 30000f && crosses(view, origin, inner, outer);
 }

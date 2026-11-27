@@ -37,18 +37,22 @@ internal static class ResearchGlow
     // The glow outside a card, in the accent. Drawn before the card's own fill, which covers the part of it behind the card.
     internal static void Card(Rect card, Color accent) => Rounded.Glow(card, Faces.Fade(accent, Alpha * 0.6f), Reach);
 
-    // The glow around a ring band, drawn as faded strokes outward from the outer edge and inward from the inner one. Call inside
-    // a Rounded batch.
+    // The glow around a ring band, drawn as faded strokes inward from the band's outer edge and outward from its inner one, so it
+    // stays inside the band and doesn't tint the neighbouring rings. It reaches no further than half the band's width. Call
+    // inside a Rounded batch.
     internal static void Ring(Vector2 centre, float inner, float outer, Color accent)
     {
         const int steps = 10;
-        float width = Reach / steps, alpha = Alpha;
+        float reach = Mathf.Min(Reach, (outer - Mathf.Max(inner, 0f)) / 2f);
+        if (reach <= 0f) return;
+        float width = reach / steps, alpha = Alpha;
         for (int i = 0; i < steps; i++)
         {
             float fall = 1f - (float)i / steps;
             var color = Faces.Fade(accent, alpha * fall * fall);
-            Rounded.Circle(centre, outer + (i + 1) * width, color, width);
-            if (inner - i * width > width) Rounded.Circle(centre, inner - i * width, color, width);
+            Rounded.Circle(centre, outer - i * width, color, width);
+            // The innermost ring is a solid disc: it has no inner edge.
+            if (inner > 0.5f) Rounded.Circle(centre, inner + (i + 1) * width, color, width);
         }
     }
 }

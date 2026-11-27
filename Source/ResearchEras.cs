@@ -2,14 +2,17 @@ using System;
 using HarmonyLib;
 using RimWorld;
 using UIRethemed.Core;
+using UnityEngine;
 using Verse;
 
 namespace EraLooks;
 
-// Shows each research project's own tech level as its icon square's pattern in UI Rethemed - Research. Research has no public
-// API and its types are internal, so every hook is found by name and skipped with one warning if a Research update renames it
-// (the same approach as FactionEras, docs/adr/0005). Each hook opens Core's public Theme.PatternScope around a method
-// that draws a project's icon square, so only the square changes and the rest of the window keeps the colony's look.
+// The Research integration's entry point: it registers every hook on UI Rethemed - Research (the project icon squares here, and
+// ResearchRings and ResearchCards for the rings and era cards) and holds what they share, the era look of a tech level.
+// Research has no public API and its types are internal, so every hook is found by name and skipped with one warning if a
+// Research update renames it (the same approach as FactionEras, docs/adr/0005). The square hooks open Core's public
+// Theme.PatternScope around a method that draws a project's icon square, so only the square changes and the rest of the window
+// keeps the colony's look.
 internal static class ResearchEras
 {
     private const string SectionType = "UIRethemed.Research.TechSection";
@@ -81,14 +84,46 @@ internal static class ResearchEras
             Log.Warning("[EraLooks] This version of UI Rethemed - Research draws its project icon squares differently, so some of them show the colony's pattern instead of each project's era.");
     }
 
+    // What Research shows for a tech level: the era's pattern and palette accent (its green), each null to leave that part to
+    // Research (the setting off, the player's own pick for the level, or a level with no era look).
+    private struct EraLook
+    {
+        public string paletteName, patternName;
+        public PatternDef pattern;
+        public Color? accent;
+    }
+
+    // One per tech level, filled when asked. An entry is reused while the level's palette and pattern names are the ones it was
+    // built for, so a settings or look change takes effect on the next draw without a hook for it, and nothing is looked up
+    // or parsed per frame.
+    private static readonly EraLook[] looks = new EraLook[8];
+    private static readonly bool[] looked = new bool[8];
+
+    private static EraLook LookOf(TechLevel level)
+    {
+        if (EraLooksMod.Settings is not { researchEras: true } || (int)level < 0 || (int)level >= looks.Length) return default;
+        var (palette, pattern) = CoreBridge.LookFor(level);
+        int i = (int)level;
+        if (looked[i] && looks[i].paletteName == palette && looks[i].patternName == pattern) return looks[i];
+        var def = palette == null ? null : DefDatabase<ThemePaletteDef>.GetNamedSilentFail(palette);
+        Color? accent = def != null && ColorUtility.TryParseHtmlString("#" + def.green, out var parsed) ? parsed : null;
+        looked[i] = true;
+        return looks[i] = new EraLook
+        {
+            paletteName = palette,
+            patternName = pattern,
+            pattern = pattern == null ? null : DefDatabase<PatternDef>.GetNamedSilentFail(pattern),
+            accent = accent,
+        };
+    }
+
     // The pattern set for the tech level, or null to leave the square to Research: with the setting off, for a level the
     // player keeps their own pick for, and for a level with no era look.
-    internal static PatternDef PatternOf(TechLevel level)
-    {
-        if (EraLooksMod.Settings is not { researchEras: true }) return null;
-        var name = CoreBridge.LookFor(level).pattern;
-        return name == null ? null : DefDatabase<PatternDef>.GetNamedSilentFail(name);
-    }
+    internal static PatternDef PatternOf(TechLevel level) => LookOf(level).pattern;
+
+    // The era's palette accent (its green) for a ring or card, or null to keep Research's: the setting is off, the player keeps
+    // their own palette for the level, or the level has no era look.
+    internal static Color? AccentOf(TechLevel level) => LookOf(level).accent;
 
     // The pattern for a Research project node (ResearchNode), null when it has no section.
     internal static PatternDef PatternOfNode(object node)
