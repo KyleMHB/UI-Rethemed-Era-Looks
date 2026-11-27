@@ -14,9 +14,10 @@ namespace EraLooks;
 // everything is found by name and a hook that can't be applied is skipped with one warning (as ResearchEras).
 //
 // RingView.Bands draws each ring's fill and line in the section's colour, with the textures in between through
-// RingView.Patterns. A prefix on Bands lends the sections their accent colours for the call, and a prefix on Patterns draws the
-// era textures itself with Research's own PatternRing, keeping Research's zoom fade and tile-count guards. For a section with
-// no era look (setting off, own pick, unknown level) nothing changes and Research draws its own band.
+// RingView.Patterns. While Bands runs, a postfix on TechSection's colour getter returns the accent, and a prefix on Patterns draws
+// the era textures itself with Research's own PatternRing, keeping Research's zoom fade and tile-count guards; a prefix on
+// RingView.BandPattern then holds Research's own band back for those sections. For a section with no era look (setting off,
+// own pick, unknown level) nothing changes and Research draws its own band.
 internal static class ResearchRings
 {
     // How strong an era's texture is on its ring before Core's pattern strength and the zoom fade, the same whatever the era's progress.
@@ -29,15 +30,14 @@ internal static class ResearchRings
     private static DrawRing drawRing;
     private static TilesIn tilesIn;
     private static AccessTools.FieldRef<object, TechLevel> levelOf;
-    private static AccessTools.FieldRef<object, Color> colorOf;
     private static AccessTools.FieldRef<object, float[]> innerOf;
     private static AccessTools.FieldRef<object, float[]> outerOf;
     private static Func<bool> bandPatterns;
 
-    // The sections' own colours while Bands runs, to put back afterwards.
-    private static readonly List<Color> saved = new List<Color>();
+    // True while Bands runs: a section's colour then reads as its era accent.
+    private static bool inBands;
 
-    // True while Patterns runs: TechPatternDef.For then holds Research's own band back for sections drawn here.
+    // True while Patterns runs: RingView.BandPattern then holds Research's own band back for sections drawn here.
     private static bool inPatterns;
     private static readonly HashSet<object> drawnHere = new HashSet<object>();
 
@@ -46,24 +46,24 @@ internal static class ResearchRings
         var ringView = AccessTools.TypeByName("UIRethemed.Research.RingView");
         var bands = ringView == null ? null : AccessTools.Method(ringView, "Bands");
         var patterns = ringView == null ? null : AccessTools.Method(ringView, "Patterns");
-        var patternDef = AccessTools.TypeByName("UIRethemed.Research.TechPatternDef");
-        var patternFor = patternDef == null ? null : AccessTools.Method(patternDef, "For", new[] { sectionType });
+        var bandPattern = ringView == null ? null : AccessTools.Method(ringView, "BandPattern");
         var ring = AccessTools.TypeByName("UIRethemed.Research.PatternRing");
         var draw = ring == null ? null : AccessTools.Method(ring, "Draw");
         var tiles = ring == null ? null : AccessTools.Method(ring, "TilesIn");
         var result = AccessTools.TypeByName("UIRethemed.Research.RingResult");
         var level = AccessTools.Field(sectionType, "level");
-        var color = AccessTools.Field(sectionType, "color");
+        var color = AccessTools.PropertyGetter(sectionType, "color");
         var inner = result == null ? null : AccessTools.Field(result, "sectionInner");
         var outer = result == null ? null : AccessTools.Field(result, "sectionOuter");
         var settings = AccessTools.TypeByName("UIRethemed.Research.UIRethemedResearchSettings");
         var band = settings == null ? null : AccessTools.Field(settings, "bandPatterns");
         var current = AccessTools.Field(AccessTools.TypeByName("UIRethemed.Research.UIRethemedResearchMod"), "Settings");
 
-        if (bands == null || patterns == null || patternFor == null || draw == null || tiles == null || level == null || color == null
+        if (bands == null || patterns == null || bandPattern == null || draw == null || tiles == null || level == null || color == null
             || inner == null || outer == null || band == null || current == null
-            || color.FieldType != typeof(Color) || inner.FieldType != typeof(float[]) || outer.FieldType != typeof(float[])
-            || draw.GetParameters().Length != 8 || tiles.GetParameters().Length != 5)
+            || color.ReturnType != typeof(Color) || inner.FieldType != typeof(float[]) || outer.FieldType != typeof(float[])
+            || draw.GetParameters().Length != 8 || tiles.GetParameters().Length != 5
+            || !Array.Exists(bandPattern.GetParameters(), p => p.Name == "section") || bandPattern.ReturnType != typeof(bool))
         {
             // not translated
             Log.Warning("[EraLooks] This version of UI Rethemed - Research draws its rings differently, so its rings keep Research's own look instead of showing each era.");
@@ -72,14 +72,14 @@ internal static class ResearchRings
         drawRing = (DrawRing)draw.CreateDelegate(typeof(DrawRing));
         tilesIn = (TilesIn)tiles.CreateDelegate(typeof(TilesIn));
         levelOf = AccessTools.FieldRefAccess<object, TechLevel>(level);
-        colorOf = AccessTools.FieldRefAccess<object, Color>(color);
         innerOf = AccessTools.FieldRefAccess<object, float[]>(inner);
         outerOf = AccessTools.FieldRefAccess<object, float[]>(outer);
         bandPatterns = () => current.GetValue(null) is { } s && (bool)band.GetValue(s);
 
         harmony.Patch(bands, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(BandsPrefix)), finalizer: new HarmonyMethod(typeof(ResearchRings), nameof(BandsFinalizer)));
+        harmony.Patch(color, postfix: new HarmonyMethod(typeof(ResearchRings), nameof(ColorPostfix)));
         harmony.Patch(patterns, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(PatternsPrefix)), finalizer: new HarmonyMethod(typeof(ResearchRings), nameof(PatternsFinalizer)));
-        harmony.Patch(patternFor, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(ForPrefix)));
+        harmony.Patch(bandPattern, prefix: new HarmonyMethod(typeof(ResearchRings), nameof(BandPatternPrefix)));
     }
 
     // The era's palette accent (its green) for a ring, or null to keep Research's: the setting is off, the player keeps their own
@@ -92,22 +92,19 @@ internal static class ResearchRings
         return palette != null && ColorUtility.TryParseHtmlString("#" + palette.green, out var accent) ? accent : null;
     }
 
-    private static void BandsPrefix(IList sections)
+    private static void BandsPrefix() => inBands = true;
+
+    private static Exception BandsFinalizer(Exception __exception)
     {
-        saved.Clear();
-        foreach (var section in sections)
-        {
-            var own = colorOf(section);
-            saved.Add(own);
-            if (AccentOf(levelOf(section)) is { } accent) colorOf(section) = new Color(accent.r, accent.g, accent.b, own.a);
-        }
+        inBands = false;
+        return __exception;
     }
 
-    private static Exception BandsFinalizer(IList sections, Exception __exception)
+    // Inside Bands a section's colour is its era accent, keeping the alpha Research gives it. TechSection.color is a property
+    // that Research computes from the level, so it can't be written ahead of the call.
+    private static void ColorPostfix(object __instance, ref Color __result)
     {
-        for (int i = 0; i < sections.Count && i < saved.Count; i++) colorOf(sections[i]) = saved[i];
-        saved.Clear();
-        return __exception;
+        if (inBands && AccentOf(levelOf(__instance)) is { } accent) __result = new Color(accent.r, accent.g, accent.b, __result.a);
     }
 
     // Draws the era textures, then lets Research's Patterns run for the sections left to it.
@@ -145,11 +142,14 @@ internal static class ResearchRings
         return __exception;
     }
 
-    // Research's own band for a section whose era texture was drawn is held back.
-    private static bool ForPrefix(object section, ref object __result)
+    // Research's own band for a section whose era texture was drawn is held back: no texture, so Research draws none.
+    private static bool BandPatternPrefix(object section, out Texture2D tex, out Vector2 tileSize, out float weight, ref bool __result)
     {
+        tex = null;
+        tileSize = default;
+        weight = 0f;
         if (!inPatterns || section == null || !drawnHere.Contains(section)) return true;
-        __result = null;
+        __result = false;
         return false;
     }
 

@@ -110,9 +110,10 @@ public class ChecksBatch : Batch
             wanted.Add(("ResearchEras.NodePrefix", 5, "Research's node square, details hero and Unlocks, queue card and search row"));
             wanted.Add(("ResearchEras.TargetPrefix", 1, "Research's details requirement rows"));
             wanted.Add(("ResearchEras.CardPrefix", 2, "Research's tooltip card head and Unlocks"));
-            wanted.Add(("ResearchRings.BandsPrefix", 1, "Research's ring view bands (the era accent on each ring)"));
+            wanted.Add(("ResearchRings.BandsPrefix", 1, "Research's ring view bands (marks when the accent applies)"));
             wanted.Add(("ResearchRings.PatternsPrefix", 1, "Research's ring patterns (the era texture on each ring)"));
-            wanted.Add(("ResearchRings.ForPrefix", 1, "Research's own band pattern, held back where an era texture shows"));
+            wanted.Add(("ResearchRings.ColorPostfix", 1, "Research's section colour while the rings draw"));
+            wanted.Add(("ResearchRings.BandPatternPrefix", 1, "Research's own band pattern, held back where an era texture shows"));
         }
         var short_ = wanted.Where(w => (counts.TryGetValue(w.patch, out int n) ? n : 0) < w.least)
             .Select(w => $"{w.patch} patched {(counts.TryGetValue(w.patch, out int n) ? n : 0)}, expected at least {w.least} ({w.what})").ToList();
