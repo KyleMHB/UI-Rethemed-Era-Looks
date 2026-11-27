@@ -7,6 +7,7 @@
 ### Added
 
 - **UI Rethemed - Research support.** With UI Rethemed - Research loaded, each project's icon square in the research window shows the pattern for that project's tech level: on the tree and ring nodes, in the tooltip and its Unlocks list, in the details panel, in the queue and in the search results. A Neolithic project such as the Knife shows split wood. The rest of the window keeps your colony's look. Patterns follow the picks you set for each tech level, and a level set to your own pick is left to Research. Without Research nothing changes.
+- **Era cards in the Research window.** Each era card (Animal, Neolithic, Medieval and on) shows its era's texture, strong under the icon and faint behind the name and count, in the tree view and the ring view. The card fills from left to right as the era's projects get researched, its border takes the era's accent colour, and a finished era shows a check and "All N researched". Research's tooltip, icon and small layout at low zoom stay. A level set to your own pick keeps Research's own card.
 - **Era looks in the research tree** setting, in a new Research window card. It is on by default and works whether or not Follow the era is on. Turn it off to get Research's own squares back.
 
 ## 2026-11-23
