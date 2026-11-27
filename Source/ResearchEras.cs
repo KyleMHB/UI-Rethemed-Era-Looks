@@ -25,6 +25,7 @@ internal static class ResearchEras
         var nodeType = AccessTools.TypeByName(NodeType);
         if (sectionType == null || nodeType == null) return; // Research isn't loaded
         ResearchRings.Patch(harmony, sectionType);
+        ResearchCards.Patch(harmony);
 
         var section = AccessTools.Field(nodeType, "section");
         var level = AccessTools.Field(sectionType, "level");

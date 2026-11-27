@@ -43,7 +43,9 @@ public class LooksBatch : Batch
     {
         ("menu", "Menu"), ("factions", "Factions"), ("ideology", "Ideos"), ("relationships", "UIRethemedRelationships_Relationships"),
         ("architect", "Architect"), ("animals", "Animals"), ("wildlife", "Wildlife"), ("quests", "Quests"), ("history", "History"),
-        ("calendar", "UIRethemedNotifications_Calendar"), ("work", "Work"), ("research-rings", "Research"),
+        ("calendar", "UIRethemedNotifications_Calendar"), ("work", "Work"),
+        // UI Rethemed - Research's window, whose era cards (and rings and squares) show the era; skipped when it isn't loaded.
+        ("research", "Research"),
     };
 
     // The selected colonist's inspector tabs, drawn by UI Rethemed - Inspector Tabs when it is loaded.

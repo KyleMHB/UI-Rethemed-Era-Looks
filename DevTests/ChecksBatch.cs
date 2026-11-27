@@ -28,6 +28,7 @@ public class ChecksBatch : Batch
         new PlannedCase("eralooks.faction-pattern", Levels.Mechanical),
         new PlannedCase("eralooks.research-pattern", Levels.Mechanical),
         new PlannedCase("eralooks.research-ring", Levels.Mechanical),
+        new PlannedCase("eralooks.research-card-text", Levels.Mechanical),
         new PlannedCase("eralooks.reload-keeps-look", Levels.Mechanical),
     };
 
@@ -46,6 +47,7 @@ public class ChecksBatch : Batch
         FactionPattern(ctx);
         ResearchPattern(ctx);
         ResearchRing(ctx);
+        ResearchCardText(ctx);
 
         // The load path: a save and reload with Follow the era on. A NullReferenceException in CoreBridge while a game loaded
         // went unseen until 2026-11-17 (UpdateErrors now logs it, and the run fails on it).
@@ -114,6 +116,7 @@ public class ChecksBatch : Batch
             wanted.Add(("ResearchRings.PatternsPrefix", 1, "Research's ring patterns (the era texture on each ring)"));
             wanted.Add(("ResearchRings.ColorPostfix", 1, "Research's section colour while the rings draw"));
             wanted.Add(("ResearchRings.BandPatternPrefix", 1, "Research's own band pattern, held back where an era texture shows"));
+            wanted.Add(("ResearchCards.DrawPrefix", 1, "Research's era card (TreeView.DrawCard, shared by the tree and ring views)"));
         }
         var short_ = wanted.Where(w => (counts.TryGetValue(w.patch, out int n) ? n : 0) < w.least)
             .Select(w => $"{w.patch} patched {(counts.TryGetValue(w.patch, out int n) ? n : 0)}, expected at least {w.least} ({w.what})").ToList();
@@ -276,6 +279,26 @@ public class ChecksBatch : Batch
         if (off != "null") wrong.Add($"{first} off: {off}, expected null");
         settings.researchEras = true;
         ctx.Setup($"{string.Join(", ", levels.Select(l => $"{l} {Of(l)}"))}; {first} own palette {own}, picked {pick}, off {off}");
+        c.Check(wrong.Count == 0, string.Join("; ", wrong));
+    }
+
+    // An era card counts "x / y researched" until every project is done, then "All N researched".
+    private static void ResearchCardText(BatchContext ctx)
+    {
+        var c = ctx.Begin("eralooks.research-card-text");
+        var textOf = AccessTools.Method(AccessTools.TypeByName("EraLooks.ResearchCards"), "CountText");
+        if (textOf == null || AccessTools.TypeByName("UIRethemed.Research.TechSection") == null)
+        {
+            c.SetupFailed(textOf == null ? "ResearchCards.CountText not found" : "UI Rethemed - Research isn't loaded");
+            return;
+        }
+        string Of(int finished, int total) => (string)textOf.Invoke(null, new object[] { finished, total });
+        string partial = Of(72, 117), done = Of(22, 22), none = Of(0, 309);
+        ctx.Setup($"72/117: \"{partial}\"; 22/22: \"{done}\"; 0/309: \"{none}\"");
+        var wrong = new List<string>();
+        if (!partial.Contains("72") || !partial.Contains("117")) wrong.Add($"unfinished era shows \"{partial}\"");
+        if (!done.Contains("22") || done.Contains("/")) wrong.Add($"finished era shows \"{done}\", expected All 22 researched");
+        if (!none.Contains("309")) wrong.Add($"empty era shows \"{none}\"");
         c.Check(wrong.Count == 0, string.Join("; ", wrong));
     }
 
