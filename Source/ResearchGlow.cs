@@ -19,8 +19,9 @@ internal static class ResearchGlow
     private const float Swing = 0.3f;
 
     // How far the glow reaches past the ring's edge or the card's, in UI pixels, and its strongest alpha.
-    internal const float Reach = 22f;
-    internal const float MaxAlpha = 0.55f;
+    // Kept small so the glow marks the era without washing over the ring's texture and nodes.
+    internal const float Reach = 12f;
+    internal const float MaxAlpha = 0.3f;
 
     // Whether this level is the colony's era and the setting is on.
     internal static bool IsCurrent(TechLevel level) =>
