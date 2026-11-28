@@ -120,6 +120,7 @@ UI Rethemed and its Core palette and pattern system are by Lazy Friday Studio. T
 GNU General Public License v3. Commercial use is allowed. Distributed modified versions must remain under GPLv3, with corresponding source available as the license requires.
 
 [h1]Links[/h1]
+[url=https://discord.gg/jSdyTbSYWQ][img]https://img.shields.io/badge/Join_the_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white[/img][/url]
 
 Source code: [url=https://github.com/KyleMHB/UI-Rethemed-Era-Looks]GitHub[/url]
 
