@@ -21,9 +21,8 @@ internal static class ResearchCards
     // The card's progress colour: a faint base across the card, brighter on the finished part.
     private const float BaseAlpha = 0.10f;
     private const float FilledAlpha = 0.32f;
-    // The texture's strength behind the text, and the extra layers that build it up to full under the icon.
+    // The texture's strength behind the text; it is full under the icon.
     private const float TextPattern = 0.10f;
-    private const int FadeSteps = 4;
 
     private static AccessTools.FieldRef<object, TechLevel> levelOf;
     private static AccessTools.FieldRef<object, string> nameOf;
@@ -150,17 +149,20 @@ internal static class ResearchCards
         if (Event.current.type == EventType.Repaint)
         {
             if (ResearchGlow.IsCurrent(level)) ResearchGlow.Card(card, accent);
-            Rounded.Fill(card, Color.Lerp(Theme.BG, Theme.BGLight, 0.5f * hover));
+            var back = Color.Lerp(Theme.BG, Theme.BGLight, 0.5f * hover);
+            Rounded.Fill(card, back);
+            using (Theme.PatternScope(pattern))
+                DrawTexture(card, slot.xMax + pad, accent, back);
             Rounded.Fill(card, Faces.Fade(accent, BaseAlpha));
             if (done) Rounded.Fill(card, Faces.Fade(accent, FilledAlpha));
             else if (progress > 0f)
                 Rounded.Fill(new Rect(card.x, card.y, Mathf.Max(4f, Mathf.Round(card.width * progress)), card.height), Faces.Fade(accent, FilledAlpha), Corners.TopLeft | Corners.BottomLeft);
-            using (Theme.PatternScope(pattern))
-                DrawTexture(card, slot.xMax + pad, accent);
             Rounded.Border(card, Color.Lerp(accent, Color.white, 0.3f * hover));
         }
 
-        Faces.Slot(slot, accent, 0.6f);
+        // The slot draws its own pattern, so it needs the card's era too, or it shows the colony's.
+        using (Theme.PatternScope(pattern))
+            Faces.Slot(slot, accent, 0.6f);
         GUI.color = textOf(section);
         CoreWidgets.CenteredIcon(slot, iconOf(section), small ? 16f : 22f);
         GUI.color = Color.white;
@@ -194,20 +196,18 @@ internal static class ResearchCards
         return false;
     }
 
-    // The era texture over the whole card: faint behind the text, built up to full strength under the icon by clipped layers that
-    // all tile from the card's own corner, so they line up.
-    private static void DrawTexture(Rect card, float strongTo, Color accent)
+    // The era texture over the whole card: full strength under the icon, fading to faint behind the text over half the card's
+    // remaining width. The fade lays the card's background back over the texture along Core's smooth ramp texture; fading the
+    // pattern itself (stacked layers, or Core's GradientPattern with its 6px strips) shows visible steps on a strong texture.
+    private static void DrawTexture(Rect card, float strongTo, Color accent, Color back)
     {
         var inner = card.ContractedBy(1f);
-        Theme.Pattern(inner, Faces.Fade(accent, TextPattern), false);
-        float lift = (1f - TextPattern) / FadeSteps, reach = (card.xMax - strongTo) * 0.5f;
-        for (int i = 0; i < FadeSteps; i++)
-        {
-            float clipRight = strongTo + reach * (FadeSteps - 1 - i) / FadeSteps;
-            var clip = new Rect(inner.x, inner.y, clipRight - inner.x, inner.height);
-            GUI.BeginGroup(clip);
-            Theme.Pattern(new Rect(inner.x - clip.x, inner.y - clip.y, inner.width, inner.height), Faces.Fade(accent, lift), false);
-            GUI.EndGroup();
-        }
+        Theme.Pattern(inner, accent, false);
+        var cover = Faces.Fade(back, 1f - TextPattern);
+        var ramp = new Rect(strongTo, inner.y, (card.xMax - strongTo) * 0.5f, inner.height);
+        GUI.color = Theme.Faded(cover);
+        GUI.DrawTextureWithTexCoords(ramp, Theme.HGradientTex, Faces.RampCoords);
+        GUI.color = Color.white;
+        Rounded.Fill(new Rect(ramp.xMax, card.y, card.xMax - ramp.xMax, card.height), cover, Corners.TopRight | Corners.BottomRight);
     }
 }
