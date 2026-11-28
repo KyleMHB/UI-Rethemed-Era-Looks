@@ -13,7 +13,7 @@ Your tribal colony's interface can look like split wood and fieldstone instead o
 
 This add-on for Lazy Friday Studio's [b]UI Rethemed[/b] gives each of RimWorld's seven tech levels its own palette and pattern. Each pattern is a plain material texture that suits the level, and it changes as your colony advances. Your own UI Rethemed colours stay saved and come back whenever you turn this off.
 
-[b]Mod version:[/b] 0.3.6
+[b]Mod version:[/b] 0.3.7
 
 [h1]Features[/h1]
 
@@ -59,9 +59,9 @@ The UI Rethemed - Factions window shows every faction in the pattern for its own
 To keep every faction in your colony's look, turn off [b]Show each faction's era[/b] in this mod's settings. It needs UI Rethemed - Factions.
 
 [h2]Eras in the research window[/h2]
-With UI Rethemed - Research loaded, each era's ring in the ring view shows its texture as a quiet background in that era's accent colour. Each era card shows the texture too, fills from left to right as its projects get researched, and shows a check and "All N researched" once the era is done. Every project's icon square uses the texture for its own tech level, so a Neolithic project shows split wood.
+With UI Rethemed - Research loaded, each era's ring shows its texture faintly in that era's accent colour. Each era card shows the texture too and fills from left to right as its projects get researched. Every project's icon square uses the texture for its own tech level, so a Neolithic project shows split wood.
 
-Your colony's era glows on its ring and its card. The glow pulses slowly, and holds still when UI Rethemed's animations are off. To get Research's own look back, turn off [b]Era looks in the research tree[/b] in this mod's settings.
+Your colony's era glows on its ring and its card. To get Research's own look back, turn off [b]Era looks in the research tree[/b] in this mod's settings.
 
 [h1]How to Use[/h1]
 
@@ -77,15 +77,15 @@ Your colony's era glows on its ring and its card. The glow pulses slowly, and ho
 
 [list]
 [*][b]Follow the era[/b] (on by default): while a game is loaded, shows the look for your colony's tech level in place of your own pick.
-[*][b]Show each faction's era[/b] (on by default): shows each faction in the pattern for its own tech level in the UI Rethemed - Factions window, as described above.
-[*][b]Era looks in the research tree[/b] (on by default): shows the eras in the UI Rethemed - Research window, as described above. It works whether or not Follow the era is on.
+[*][b]Show each faction's era[/b] (on by default): shows each faction in the pattern for its own tech level in the UI Rethemed - Factions window.
+[*][b]Era looks in the research tree[/b] (on by default): shows the eras in the UI Rethemed - Research window. It works whether or not Follow the era is on.
 [*][b]Look for each era[/b]: a palette and a pattern for each tech level, animal through archotech. Each opens a list of every palette or pattern UI Rethemed - Core has, plus [b]Your own pick[/b] to keep yours for that era. [b]Reset to defaults[/b] puts the era looks back.
 [/list]
 
 While UI Rethemed - Core's settings page is open, your own pick shows, so changes you make there appear as you make them. Core's settings say Era Looks is overriding the look.
 
 [h2]Auto Mod Config[/h2]
-Supports [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3586136174]Auto Mod Config (Continued)[/url], so a mod list can ship its own look for each era. The settings file is [b]Mod_3840498215_EraLooksMod.xml[/b] (or [b]Mod_<folder>_EraLooksMod.xml[/b] for a local copy), with the class [b]EraLooks.EraLooksSettings[/b]. Its keys are [b]followEra[/b] (True or False) and a palette and a pattern per era: [b]animalPalette[/b] and [b]animalPattern[/b], and the same pair for [b]neolithic[/b], [b]medieval[/b], [b]industrial[/b], [b]spacer[/b], [b]ultra[/b] and [b]archotech[/b]. Each takes a palette or pattern defName, such as UIRethemedCore_Slate or EraLooks_Tapestry, or OwnPick for the player's own. A key that is left out keeps the era look made for that era.
+Supports [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3586136174]Auto Mod Config (Continued)[/url], so a mod list can ship its own look for each era. The settings file, class and keys are listed in the [url=https://github.com/KyleMHB/UI-Rethemed-Era-Looks#auto-mod-config]README on GitHub[/url].
 
 [h1]Requirements[/h1]
 
@@ -102,12 +102,11 @@ No DLC is needed.
 [h1]Compatibility and Save Safety[/h1]
 
 [list]
-[*]The note at the top lists which UI Rethemed mods change look, and how.
 [*]Load after UI Rethemed - Core. RimWorld sorts this for you.
 [*]Safe to add to or remove from an existing save. Nothing is stored in your save; your settings live in the mod settings.
 [*]If you remove the mod while an era pattern is picked by hand, UI Rethemed - Core goes back to its honeycomb. Colours you applied from an era palette stay as your own colours.
-[*]The faction patterns need the UI Rethemed - Factions update from 16 November 2026 or later. With an older Factions, the mod writes one warning to the log and factions show your colony's pattern. If a Factions update changes how it draws its faction list, the rows lose their pattern and the mod writes one warning to the log.
-[*]Research has no public interface for this, so the research window hooks into how Research draws its rings, cards and project squares. If a Research update changes one of them, that part keeps Research's own look and the mod writes one warning to the log.
+[*]The faction patterns need the UI Rethemed - Factions update from 16 November 2026 or later.
+[*]If a Factions or Research update changes how it draws, the part it changed keeps that mod's own look and this mod writes one warning to the log.
 [*]Not related to combat, so Combat Extended makes no difference.
 [/list]
 

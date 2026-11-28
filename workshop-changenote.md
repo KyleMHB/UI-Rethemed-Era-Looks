@@ -1,4 +1,7 @@
-Animals now gets the era look from UI Rethemed - Core, and factions show their own era by default.
+Era looks in the UI Rethemed - Research window.
 
-- UI Rethemed - Animals' latest update draws its theme through Core, so the era look reaches the Animals window directly and this mod no longer copies it in. Animal icons and the details header are plain again after that update had given them the era pattern.
-- Show each faction's era is now on by default. The Factions window shows each faction in the pattern for its own tech level. Turn it off in this mod's settings to keep every faction in your colony's look.
+- In the ring view, each era's ring shows its era texture faintly, in that era's accent colour.
+- Each era card shows its era's texture and fills from left to right as the era's projects get researched. A finished era shows a check and "All N researched".
+- Your colony's current era glows on its ring and its card. The glow holds still when UI Rethemed's animations are off.
+- Each project's icon square shows the pattern for its own tech level, so the Knife shows split wood.
+- The new Era looks in the research tree setting turns this off and brings back Research's own look.
