@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## 2026-12-01
+
+### Changed
+
+- Moving patterns now scroll with UI Rethemed - Core's own smoothing. Core snaps each step to a screen pixel itself, so this mod no longer patches how Core tiles patterns.
+
 ## 2026-11-28
 
 ### Added

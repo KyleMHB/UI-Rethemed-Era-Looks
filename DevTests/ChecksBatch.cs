@@ -98,7 +98,6 @@ public class ChecksBatch : Batch
         var wanted = new List<(string patch, int least, string what)>
         {
             ("CoreBridge.Update", 2, "the once-a-frame update on Root_Play and Root_Entry"),
-            ("PatternScroll.Tiled", 1, "Core's Theme.Tiled"),
             ("StatusColours.Redirect", 1, "status reads of green in the UI Rethemed modules"),
         };
         // Animals' row, name, group name, card, details header and rename band.

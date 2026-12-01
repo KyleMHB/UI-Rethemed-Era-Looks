@@ -33,7 +33,6 @@ internal static class CoreBridge
         ResearchEras.Patch(harmony);
         PlainAnimals.Patch(harmony);
         StatusColours.Patch(harmony);
-        PatternScroll.Patch(harmony);
         Ready = true;
     }
 

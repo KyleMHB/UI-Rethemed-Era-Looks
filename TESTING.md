@@ -55,7 +55,6 @@ Each look gets five shots: the map with all of these; the hover cards for a big 
 | `ResearchRings.cs` | `eralooks-checks` (`research-ring`, `patches-applied`); the ring texture and its muting are judged by eye in the `<era>-research.png` shot of `eralooks-screens-<era>` |
 | `ResearchCards.cs` | `eralooks-checks` (`research-card-text`, `patches-applied`); `eralooks-screens-<era>` (`<era>-research.png`) for the card texture, fill, border and check, judged by eye |
 | `ResearchGlow.cs` | `eralooks-checks` (`research-glow`, `patches-applied`); the glow's look and pulse are judged by eye in the `<era>-research.png` shot |
-| `PatternScroll.cs` | `eralooks-checks` (`patches-applied`) only; the snapped scroll is judged by eye in game |
 | `SettingsPage.cs` | `eralooks-screens` (settings page shot) only |
 | `Defs/`, `Textures/` | `eralooks-checks` (`defs-load`); `eralooks-screens-<era>` |
 | UI Rethemed - Notifications (drawn through Core, no Era Looks code) | `eralooks-notifications-<era>`; the Calendar tab also in `eralooks-screens` |
@@ -66,7 +65,7 @@ Each look gets five shots: the map with all of these; the hover cards for a big 
 | Case | Batch | Expected |
 | --- | --- | --- |
 | `eralooks.defs-load` | checks | Every era palette and pattern loads, with its texture. |
-| `eralooks.patches-applied` | checks | Every patch the loaded mods allow is in place (the frame update, pattern scroll, status colours, the six plain animal draws when Animals is loaded, Factions rows and pages, Research's project square draws, era card draw and ring hooks when Research is loaded). No `[EraLooks]` warning logged at startup. This is the case that catches an LFS update quietly turning a patch off. |
+| `eralooks.patches-applied` | checks | Every patch the loaded mods allow is in place (the frame update, status colours, the six plain animal draws when Animals is loaded, Factions rows and pages, Research's project square draws, era card draw and ring hooks when Research is loaded). No `[EraLooks]` warning logged at startup. This is the case that catches an LFS update quietly turning a patch off. |
 | `eralooks.status-green` | checks | Under an era palette with its own green, status reads show Core's standard green while the accent keeps the era's. Under the player's own pick they pass through. |
 | `eralooks.faction-pattern` | checks | With Show each faction's era on, a faction gets its era's pattern; off, or with the own pick for that era, Factions decides. |
 | `eralooks.research-pattern` | checks | With Research loaded and Era looks in the research tree on, each tech level's project squares get that level's pattern, or the player's pick for it; with the own pick for that level, or the setting off, Research decides. |
