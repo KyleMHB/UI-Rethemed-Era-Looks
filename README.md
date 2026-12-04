@@ -96,7 +96,7 @@ Commercial use is allowed. Distributed modified versions must remain under GPLv3
 
 ## Links
 
-Source code: [GitHub](https://github.com/KyleMHB/UI-Rethemed-Era-Looks)
+Source code: [GitHub](https://github.com/kylosu/UI-Rethemed-Era-Looks)
 
 Support me on Ko-fi.
 

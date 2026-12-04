@@ -37,7 +37,7 @@ Options > Mod options > UI Rethemed - Era Looks. All three switches are on by de
 [/list]
 The same page lets you choose the palette and pattern for each era from every one Core has, or keep your own pick for an era. That includes four stone wall patterns and the older rock art, tapestry and engraving patterns. [i]Reset to defaults[/i] puts the era looks back.
 
-Supports [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3586136174]Auto Mod Config (Continued)[/url], so a mod list can ship its own look for each era. The settings file, class and keys are listed in the [url=https://github.com/KyleMHB/UI-Rethemed-Era-Looks#auto-mod-config]README on GitHub[/url].
+Supports [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3586136174]Auto Mod Config (Continued)[/url], so a mod list can ship its own look for each era. The settings file, class and keys are listed in the [url=https://github.com/kylosu/UI-Rethemed-Era-Looks#auto-mod-config]README on GitHub[/url].
 
 [h2]Requirements[/h2]
 [list]
@@ -65,7 +65,7 @@ GNU General Public License v3. Commercial use is allowed. Distributed modified v
 [h2]Links[/h2]
 [url=https://discord.gg/jSdyTbSYWQ][img]https://img.shields.io/badge/Join_the_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white[/img][/url]
 
-Source code: [url=https://github.com/KyleMHB/UI-Rethemed-Era-Looks]GitHub[/url]
+Source code: [url=https://github.com/kylosu/UI-Rethemed-Era-Looks]GitHub[/url]
 
 Support me on Ko-fi.
 
